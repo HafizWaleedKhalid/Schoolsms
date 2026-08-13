@@ -312,13 +312,23 @@ const TimetableManagement = () => {
           <p className="text-sm text-slate-300">
             The Class Routine & Timetable module is not active for <strong>{school?.name || 'your school portal'}</strong>.
           </p>
-          <div className="pt-4">
+          <div className="pt-4 flex flex-wrap items-center justify-center gap-3">
             <a
-              href="mailto:support@waleedtech.com?subject=Upgrade to Unlock Class Timetable Feature"
+              href="https://wa.me/923171818108?text=Hello%20Waleed%20Technologies,%20I%20want%20to%20upgrade%20my%20school%20plan%20tier%20to%20unlock%20Class%20Timetable%20Pro%20feature"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center space-x-2 px-6 py-3 bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs rounded-xl shadow-lg transition"
+            >
+              <span>💬</span>
+              <span>Upgrade via WhatsApp (+92 317 1818108)</span>
+            </a>
+
+            <a
+              href="mailto:waleed.khalid111@gmail.com?subject=Upgrade to Unlock Class Timetable Feature"
               className="inline-flex items-center space-x-2 px-6 py-3 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-extrabold text-xs rounded-xl shadow-lg transition"
             >
-              <span>✨</span>
-              <span>Upgrade to Pro / Enterprise Tier</span>
+              <span>✉️</span>
+              <span>Upgrade via Email</span>
             </a>
           </div>
         </div>

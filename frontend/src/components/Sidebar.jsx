@@ -293,7 +293,7 @@ const Sidebar = ({ isCollapsed, setIsCollapsed }) => {
                   onClick={(e) => {
                     if (locked) {
                       e.preventDefault();
-                      alert('🔒 This feature is locked under your current plan tier. Please contact your Super Admin to upgrade to Pro.');
+                      alert('🔒 This feature is locked under your current plan tier.\n\nTo upgrade your plan, please contact Support on WhatsApp: +92 317 1818108 or email waleed.khalid111@gmail.com');
                     }
                   }}
                   className={`flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-semibold transition ${
