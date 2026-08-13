@@ -33,45 +33,11 @@ const IDCardGenerator = () => {
   const isSuperAdmin = user?.role === 'super_admin';
   const isUnlocked = isSuperAdmin || school?.feature_id_cards !== 0;
 
-  if (!isUnlocked) {
-    return (
-      <div className="min-h-screen bg-slate-900 text-slate-100 p-8 flex items-center justify-center">
-        <div className="bg-slate-800 text-white rounded-3xl p-8 shadow-xl text-center space-y-4 max-w-2xl mx-auto border border-purple-500/30">
-          <div className="w-16 h-16 rounded-3xl bg-amber-500/20 text-amber-400 flex items-center justify-center text-3xl font-extrabold mx-auto border border-amber-500/30">
-            🪪
-          </div>
-          <h2 className="text-2xl font-extrabold tracking-tight">ID Card Generator - Locked Pro Feature</h2>
-          <p className="text-sm text-slate-300">
-            Printable Student & Staff ID Badges are not active for <strong>{school?.name || 'your school portal'}</strong>.
-          </p>
-          <div className="pt-4 flex flex-wrap items-center justify-center gap-3">
-            <a
-              href="https://wa.me/923171818108?text=Hello%20Waleed%20Technologies,%20I%20want%20to%20upgrade%20my%20school%20plan%20tier%20to%20unlock%20ID%20Card%20Generator%20Pro%20feature"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center space-x-2 px-6 py-3 bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs rounded-xl shadow-lg transition"
-            >
-              <span>💬</span>
-              <span>Upgrade via WhatsApp (+92 317 1818108)</span>
-            </a>
-
-            <a
-              href="mailto:waleed.khalid111@gmail.com?subject=Upgrade to Unlock ID Card Generator Feature"
-              className="inline-flex items-center space-x-2 px-6 py-3 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-extrabold text-xs rounded-xl shadow-lg transition"
-            >
-              <span>✉️</span>
-              <span>Upgrade via Email</span>
-            </a>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
   /**
    * Fetch students dropdown list whenever selectedClass changes
    */
   useEffect(() => {
+    if (!isUnlocked) return;
     const fetchClassStudents = async () => {
       try {
         setFetchingStudents(true);
@@ -90,7 +56,7 @@ const IDCardGenerator = () => {
     };
 
     fetchClassStudents();
-  }, [selectedClass]);
+  }, [selectedClass, isUnlocked]);
 
   /**
    * Generate ID card payload from backend
@@ -127,9 +93,11 @@ const IDCardGenerator = () => {
 
   // Generate on initial render
   useEffect(() => {
-    handleGenerateCards();
+    if (isUnlocked) {
+      handleGenerateCards();
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [isUnlocked]);
 
   /**
    * Print Handler
@@ -137,6 +105,41 @@ const IDCardGenerator = () => {
   const handlePrint = () => {
     window.print();
   };
+
+  if (!isUnlocked) {
+    return (
+      <div className="min-h-screen bg-slate-900 text-slate-100 p-8 flex items-center justify-center">
+        <div className="bg-slate-800 text-white rounded-3xl p-8 shadow-xl text-center space-y-4 max-w-2xl mx-auto border border-purple-500/30">
+          <div className="w-16 h-16 rounded-3xl bg-amber-500/20 text-amber-400 flex items-center justify-center text-3xl font-extrabold mx-auto border border-amber-500/30">
+            🪪
+          </div>
+          <h2 className="text-2xl font-extrabold tracking-tight">ID Card Generator - Locked Pro Feature</h2>
+          <p className="text-sm text-slate-300">
+            Printable Student & Staff ID Badges are not active for <strong>{school?.name || 'your school portal'}</strong>.
+          </p>
+          <div className="pt-4 flex flex-wrap items-center justify-center gap-3">
+            <a
+              href="https://wa.me/923171818108?text=Hello%20Waleed%20Technologies,%20I%20want%20to%20upgrade%20my%20school%20plan%20tier%20to%20unlock%20ID%20Card%20Generator%20Pro%20feature"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center space-x-2 px-6 py-3 bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs rounded-xl shadow-lg transition"
+            >
+              <span>💬</span>
+              <span>Upgrade via WhatsApp (+92 317 1818108)</span>
+            </a>
+
+            <a
+              href="mailto:waleed.khalid111@gmail.com?subject=Upgrade to Unlock ID Card Generator Feature"
+              className="inline-flex items-center space-x-2 px-6 py-3 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-extrabold text-xs rounded-xl shadow-lg transition"
+            >
+              <span>✉️</span>
+              <span>Upgrade via Email</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-slate-900 text-slate-100 p-4 sm:p-6 lg:p-8">
