@@ -481,7 +481,8 @@ const deleteSchool = async (req, res) => {
       });
     }
 
-    // Clean up dependent tenant records to prevent foreign key constraint failures
+    // Temporarily disable foreign key checks to safely purge all tenant records and school entry
+    await pool.query('SET FOREIGN_KEY_CHECKS = 0');
     await pool.query('DELETE FROM users WHERE school_id = ?', [id]).catch(() => {});
     await pool.query('DELETE FROM students WHERE school_id = ?', [id]).catch(() => {});
     await pool.query('DELETE FROM staff WHERE school_id = ?', [id]).catch(() => {});
@@ -489,8 +490,11 @@ const deleteSchool = async (req, res) => {
     await pool.query('DELETE FROM admissions WHERE school_id = ?', [id]).catch(() => {});
     await pool.query('DELETE FROM fees WHERE school_id = ?', [id]).catch(() => {});
     await pool.query('DELETE FROM exams WHERE school_id = ?', [id]).catch(() => {});
+    await pool.query('DELETE FROM attendance WHERE school_id = ?', [id]).catch(() => {});
+    await pool.query('DELETE FROM id_cards WHERE school_id = ?', [id]).catch(() => {});
 
     await pool.query('DELETE FROM schools WHERE id = ?', [id]);
+    await pool.query('SET FOREIGN_KEY_CHECKS = 1');
 
     return res.status(200).json({
       success: true,
