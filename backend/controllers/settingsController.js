@@ -1,0 +1,519 @@
+// File: backend/controllers/settingsController.js
+
+const pool = require('../config/db');
+const path = require('path');
+const fs = require('fs');
+
+/**
+ * Fetch complete settings record for current school
+ */
+const getSchoolSettings = async (req, res) => {
+  try {
+    const schoolId = req.user?.school_id || 1;
+
+    const selectSQL = `
+      SELECT 
+        s.id,
+        s.name,
+        s.logo,
+        s.stamp,
+        s.address,
+        s.phone,
+        s.email,
+        s.primary_color,
+        s.secondary_color,
+        s.session_year,
+        s.principal_name,
+        s.principal_signature,
+        s.favicon,
+        s.receipt_header,
+        s.result_footer,
+        s.license_key,
+        s.license_expiry,
+        s.is_licensed,
+        s.max_students,
+        s.contact_phone,
+        s.contact_email,
+        s.website,
+        s.plan_tier,
+        s.feature_ai_insights,
+        s.feature_ai_test_gen,
+        s.feature_id_cards,
+        s.feature_timetable
+      FROM schools s
+      WHERE s.id = ?
+    `;
+
+    const [rows] = await pool.query(selectSQL, [schoolId]);
+
+    if (!rows || rows.length === 0) {
+      // Fallback default school settings if no row exists yet
+      return res.status(200).json({
+        success: true,
+        message: 'Default school settings loaded',
+        data: {
+          id: schoolId,
+          name: 'Excellence International School',
+          logo: null,
+          stamp: null,
+          address: '123 Academic Avenue, Educational Zone',
+          phone: '+1 (555) 019-2834',
+          email: 'info@school.edu',
+          primary_color: '#2563eb',
+          secondary_color: '#0f172a',
+          session_year: '2026',
+          principal_name: 'Dr. Arthur Pendelton',
+          principal_signature: null,
+          favicon: null,
+          receipt_header: 'Official Fee Payment Receipt',
+          result_footer: 'This report card is computer generated and officially valid.',
+          license_key: 'SMS-2026-LIC-8894',
+          license_expiry: '2027-12-31',
+          is_licensed: 1,
+          max_students: 2000,
+          contact_phone: '+1 (555) 019-2834',
+          contact_email: 'support@school.edu',
+          website: 'https://www.school.edu'
+        }
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: 'School settings retrieved successfully',
+      data: rows[0]
+    });
+  } catch (error) {
+    console.error('Error fetching school settings:', error);
+    return res.status(500).json({
+      success: false,
+      message: error.message || 'Failed to fetch school settings',
+      data: null
+    });
+  }
+};
+
+/**
+ * Update general school metadata, branding colors, and document footers
+ */
+const updateSchoolSettings = async (req, res) => {
+  try {
+    const schoolId = req.user?.school_id || 1;
+    const {
+      name,
+      address,
+      phone,
+      email,
+      website,
+      session_year,
+      principal_name,
+      primary_color,
+      secondary_color,
+      receipt_header,
+      result_footer,
+      contact_phone,
+      contact_email
+    } = req.body;
+
+    const updateSQL = `
+      UPDATE schools s SET
+        s.name = COALESCE(?, s.name),
+        s.address = COALESCE(?, s.address),
+        s.phone = COALESCE(?, s.phone),
+        s.email = COALESCE(?, s.email),
+        s.website = COALESCE(?, s.website),
+        s.session_year = COALESCE(?, s.session_year),
+        s.principal_name = COALESCE(?, s.principal_name),
+        s.primary_color = COALESCE(?, s.primary_color),
+        s.secondary_color = COALESCE(?, s.secondary_color),
+        s.receipt_header = COALESCE(?, s.receipt_header),
+        s.result_footer = COALESCE(?, s.result_footer),
+        s.contact_phone = COALESCE(?, s.contact_phone),
+        s.contact_email = COALESCE(?, s.contact_email)
+      WHERE s.id = ?
+    `;
+
+    const values = [
+      name ? name.trim() : null,
+      address ? address.trim() : null,
+      phone ? phone.trim() : null,
+      email ? email.trim() : null,
+      website ? website.trim() : null,
+      session_year ? session_year.trim() : null,
+      principal_name ? principal_name.trim() : null,
+      primary_color ? primary_color.trim() : null,
+      secondary_color ? secondary_color.trim() : null,
+      receipt_header ? receipt_header.trim() : null,
+      result_footer ? result_footer.trim() : null,
+      contact_phone ? contact_phone.trim() : null,
+      contact_email ? contact_email.trim() : null,
+      schoolId
+    ];
+
+    await pool.query(updateSQL, values);
+
+    const selectSQL = `SELECT s.* FROM schools s WHERE s.id = ?`;
+    const [rows] = await pool.query(selectSQL, [schoolId]);
+
+    return res.status(200).json({
+      success: true,
+      message: 'School settings updated successfully',
+      data: rows[0] || req.body
+    });
+  } catch (error) {
+    console.error('Error updating school settings:', error);
+    return res.status(500).json({
+      success: false,
+      message: error.message || 'Failed to update school settings',
+      data: null
+    });
+  }
+};
+
+/**
+ * Handle school logo file upload and update logo column
+ */
+const uploadLogo = async (req, res) => {
+  try {
+    const schoolId = req.user?.school_id || 1;
+
+    if (!req.file) {
+      return res.status(400).json({
+        success: false,
+        message: 'No image file uploaded',
+        data: null
+      });
+    }
+
+    // Ensure uploads/school directory exists
+    const dir = 'uploads/school';
+    if (!fs.existsSync(dir)) {
+      fs.mkdirSync(dir, { recursive: true });
+    }
+
+    const relativePath = `/uploads/school/${req.file.filename}`;
+
+    const updateSQL = `UPDATE schools s SET s.logo = ? WHERE s.id = ?`;
+    await pool.query(updateSQL, [relativePath, schoolId]);
+
+    return res.status(200).json({
+      success: true,
+      message: 'School logo uploaded successfully',
+      data: { logo: relativePath }
+    });
+  } catch (error) {
+    console.error('Error uploading school logo:', error);
+    return res.status(500).json({
+      success: false,
+      message: error.message || 'Failed to upload school logo',
+      data: null
+    });
+  }
+};
+
+/**
+ * Handle school official stamp file upload and update stamp column
+ */
+const uploadStamp = async (req, res) => {
+  try {
+    const schoolId = req.user?.school_id || 1;
+
+    if (!req.file) {
+      return res.status(400).json({
+        success: false,
+        message: 'No image file uploaded',
+        data: null
+      });
+    }
+
+    // Ensure uploads/school directory exists
+    const dir = 'uploads/school';
+    if (!fs.existsSync(dir)) {
+      fs.mkdirSync(dir, { recursive: true });
+    }
+
+    const relativePath = `/uploads/school/${req.file.filename}`;
+
+    const updateSQL = `UPDATE schools s SET s.stamp = ? WHERE s.id = ?`;
+    await pool.query(updateSQL, [relativePath, schoolId]);
+
+    return res.status(200).json({
+      success: true,
+      message: 'School official stamp uploaded successfully',
+      data: { stamp: relativePath }
+    });
+  } catch (error) {
+    console.error('Error uploading school stamp:', error);
+    return res.status(500).json({
+      success: false,
+      message: error.message || 'Failed to upload school stamp',
+      data: null
+    });
+  }
+};
+
+/**
+ * Handle principal signature file upload and update principal_signature column
+ */
+const uploadSignature = async (req, res) => {
+  try {
+    const schoolId = req.user?.school_id || 1;
+
+    if (!req.file) {
+      return res.status(400).json({
+        success: false,
+        message: 'No image file uploaded',
+        data: null
+      });
+    }
+
+    // Ensure uploads/school directory exists
+    const dir = 'uploads/school';
+    if (!fs.existsSync(dir)) {
+      fs.mkdirSync(dir, { recursive: true });
+    }
+
+    const relativePath = `/uploads/school/${req.file.filename}`;
+
+    const updateSQL = `UPDATE schools s SET s.principal_signature = ? WHERE s.id = ?`;
+    await pool.query(updateSQL, [relativePath, schoolId]);
+
+    return res.status(200).json({
+      success: true,
+      message: 'Principal signature uploaded successfully',
+      data: { principal_signature: relativePath }
+    });
+  } catch (error) {
+    console.error('Error uploading principal signature:', error);
+    return res.status(500).json({
+      success: false,
+      message: error.message || 'Failed to upload principal signature',
+      data: null
+    });
+  }
+};
+
+/**
+ * Check license status and remaining days
+ */
+const checkLicense = async (req, res) => {
+  try {
+    const schoolId = req.user?.school_id || 1;
+
+    const selectSQL = `
+      SELECT s.license_key, s.license_expiry, s.is_licensed, s.max_students
+      FROM schools s
+      WHERE s.id = ?
+    `;
+
+    const [rows] = await pool.query(selectSQL, [schoolId]);
+    const school = rows[0] || {
+      license_key: 'SMS-2026-LIC-8894',
+      license_expiry: '2027-12-31',
+      is_licensed: 1,
+      max_students: 2000
+    };
+
+    const expiryDate = new Date(school.license_expiry);
+    const today = new Date();
+    const timeDiff = expiryDate.getTime() - today.getTime();
+    const daysRemaining = Math.ceil(timeDiff / (1000 * 3600 * 24));
+    const isExpired = daysRemaining <= 0 || !school.is_licensed;
+
+    return res.status(200).json({
+      success: true,
+      message: 'License details retrieved successfully',
+      data: {
+        license_key: school.license_key,
+        license_expiry: school.license_expiry,
+        is_licensed: Boolean(school.is_licensed),
+        days_remaining: Math.max(daysRemaining, 0),
+        is_expired: isExpired,
+        status: isExpired ? 'Expired' : 'Active'
+      }
+    });
+  } catch (error) {
+    console.error('Error checking license:', error);
+    return res.status(500).json({
+      success: false,
+      message: error.message || 'Failed to check license details',
+      data: null
+    });
+  }
+};
+
+/**
+ * Update school license key and expiry date (Super Admin only)
+ */
+const updateLicense = async (req, res) => {
+  try {
+    const schoolId = req.user?.school_id || 1;
+    const { license_key, license_expiry, is_licensed = 1 } = req.body;
+
+    if (!license_key || !license_expiry) {
+      return res.status(400).json({
+        success: false,
+        message: 'license_key and license_expiry are required fields',
+        data: null
+      });
+    }
+
+    const updateSQL = `
+      UPDATE schools s SET
+        s.license_key = ?,
+        s.license_expiry = ?,
+        s.is_licensed = ?
+      WHERE s.id = ?
+    `;
+
+    await pool.query(updateSQL, [license_key.trim(), license_expiry, is_licensed ? 1 : 0, schoolId]);
+
+    return res.status(200).json({
+      success: true,
+      message: 'License updated successfully',
+      data: {
+        license_key,
+        license_expiry,
+        is_licensed: Boolean(is_licensed)
+      }
+    });
+  } catch (error) {
+    console.error('Error updating license:', error);
+    return res.status(500).json({
+      success: false,
+      message: error.message || 'Failed to update license',
+      data: null
+    });
+  }
+};
+
+/**
+ * GET /api/v1/settings/schools
+ * Fetch list of all tenant schools & feature flags for Super Admin
+ */
+const getAllSchools = async (req, res) => {
+  try {
+    const [rows] = await pool.query(`
+      SELECT 
+        id, name, vendor_name, email, phone, is_active,
+        plan_tier, feature_ai_insights, feature_ai_test_gen,
+        feature_id_cards, feature_timetable, created_at
+      FROM schools
+      ORDER BY id ASC
+    `);
+
+    return res.status(200).json({
+      success: true,
+      data: rows
+    });
+  } catch (error) {
+    console.error('Error fetching all schools:', error);
+    return res.status(500).json({
+      success: false,
+      message: 'Failed to fetch school list'
+    });
+  }
+};
+
+/**
+ * PUT /api/v1/settings/schools/:id/features
+ * Update feature flags & plan tier for a tenant school
+ */
+const updateSchoolFeatures = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { plan_tier, feature_ai_insights, feature_ai_test_gen, feature_id_cards, feature_timetable } = req.body;
+
+    const updates = [];
+    const params = [];
+
+    if (plan_tier !== undefined) {
+      updates.push('plan_tier = ?');
+      params.push(plan_tier);
+    }
+    if (feature_ai_insights !== undefined) {
+      updates.push('feature_ai_insights = ?');
+      params.push(feature_ai_insights ? 1 : 0);
+    }
+    if (feature_ai_test_gen !== undefined) {
+      updates.push('feature_ai_test_gen = ?');
+      params.push(feature_ai_test_gen ? 1 : 0);
+    }
+    if (feature_id_cards !== undefined) {
+      updates.push('feature_id_cards = ?');
+      params.push(feature_id_cards ? 1 : 0);
+    }
+    if (feature_timetable !== undefined) {
+      updates.push('feature_timetable = ?');
+      params.push(feature_timetable ? 1 : 0);
+    }
+
+    if (updates.length > 0) {
+      params.push(id);
+      await pool.query(`UPDATE schools SET ${updates.join(', ')} WHERE id = ?`, params);
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: 'School feature licenses updated successfully'
+    });
+  } catch (error) {
+    console.error('Error updating school features:', error);
+    return res.status(500).json({
+      success: false,
+      message: 'Failed to update school feature licenses'
+    });
+  }
+};
+
+/**
+ * DELETE /api/v1/settings/schools/:id
+ * Delete a tenant school (super_admin)
+ */
+const deleteSchool = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    if (parseInt(id, 10) === 1) {
+      return res.status(400).json({
+        success: false,
+        message: 'Master Tenant School #1 cannot be deleted.'
+      });
+    }
+
+    // Clean up dependent tenant records to prevent foreign key constraint failures
+    await pool.query('DELETE FROM users WHERE school_id = ?', [id]).catch(() => {});
+    await pool.query('DELETE FROM students WHERE school_id = ?', [id]).catch(() => {});
+    await pool.query('DELETE FROM staff WHERE school_id = ?', [id]).catch(() => {});
+    await pool.query('DELETE FROM timetable WHERE school_id = ?', [id]).catch(() => {});
+    await pool.query('DELETE FROM admissions WHERE school_id = ?', [id]).catch(() => {});
+    await pool.query('DELETE FROM fees WHERE school_id = ?', [id]).catch(() => {});
+    await pool.query('DELETE FROM exams WHERE school_id = ?', [id]).catch(() => {});
+
+    await pool.query('DELETE FROM schools WHERE id = ?', [id]);
+
+    return res.status(200).json({
+      success: true,
+      message: `School #${id} has been deleted successfully.`
+    });
+  } catch (error) {
+    console.error('Error deleting school:', error);
+    return res.status(500).json({
+      success: false,
+      message: error.sqlMessage || error.message || 'Failed to delete school.'
+    });
+  }
+};
+
+module.exports = {
+  getSchoolSettings,
+  updateSchoolSettings,
+  uploadLogo,
+  uploadStamp,
+  uploadSignature,
+  checkLicense,
+  updateLicense,
+  getAllSchools,
+  updateSchoolFeatures,
+  deleteSchool
+};
