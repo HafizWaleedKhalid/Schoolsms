@@ -288,7 +288,7 @@ const IDCardGenerator = () => {
                       </div>
                       <div>
                         <h2 className="text-[11px] font-extrabold text-white leading-none tracking-tight uppercase">
-                          {schoolData?.name || school?.name || 'APEX HIGH SCHOOL'}
+                          {schoolData?.name || school?.name || 'SCHOOL PORTAL'}
                         </h2>
                         <p className="text-[8px] text-purple-200 leading-none mt-0.5">
                           STUDENT IDENTITY CARD
