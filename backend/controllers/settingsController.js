@@ -509,6 +509,77 @@ const deleteSchool = async (req, res) => {
   }
 };
 
+/**
+ * POST /api/v1/settings/schools
+ * Create/register a new client school (super_admin)
+ */
+const createSchool = async (req, res) => {
+  try {
+    const { name, email, phone, plan_tier } = req.body;
+
+    if (!name) {
+      return res.status(400).json({
+        success: false,
+        message: 'School Name is required.'
+      });
+    }
+
+    const tier = plan_tier || 'pro';
+    let feature_ai_insights = 0;
+    let feature_ai_test_gen = 0;
+    let feature_id_cards = 1;
+    let feature_timetable = 1;
+
+    if (tier === 'basic') {
+      feature_id_cards = 0;
+      feature_timetable = 0;
+    } else if (tier === 'enterprise') {
+      feature_ai_insights = 1;
+      feature_ai_test_gen = 1;
+    }
+
+    const insertSQL = `
+      INSERT INTO schools 
+        (name, email, phone, vendor_name, plan_tier, feature_ai_insights, feature_ai_test_gen, feature_id_cards, feature_timetable)
+      VALUES (?, ?, ?, 'Waleed Technologies', ?, ?, ?, ?, ?)
+    `;
+
+    const [result] = await pool.query(insertSQL, [
+      name,
+      email || null,
+      phone || null,
+      tier,
+      feature_ai_insights,
+      feature_ai_test_gen,
+      feature_id_cards,
+      feature_timetable
+    ]);
+
+    return res.status(201).json({
+      success: true,
+      message: `Client School "${name}" registered successfully with ID #${result.insertId}`,
+      data: {
+        id: result.insertId,
+        name,
+        email,
+        phone,
+        vendor_name: 'Waleed Technologies',
+        plan_tier: tier,
+        feature_ai_insights,
+        feature_ai_test_gen,
+        feature_id_cards,
+        feature_timetable
+      }
+    });
+  } catch (error) {
+    console.error('Error creating school:', error);
+    return res.status(500).json({
+      success: false,
+      message: error.sqlMessage || error.message || 'Failed to create client school.'
+    });
+  }
+};
+
 module.exports = {
   getSchoolSettings,
   updateSchoolSettings,
@@ -519,5 +590,6 @@ module.exports = {
   updateLicense,
   getAllSchools,
   updateSchoolFeatures,
-  deleteSchool
+  deleteSchool,
+  createSchool
 };
