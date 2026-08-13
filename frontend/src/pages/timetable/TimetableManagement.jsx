@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../../context/AuthContext';
+import { useSchool } from '../../context/SchoolContext';
 import DashboardLayout from '../../components/DashboardLayout';
 import api from '../../utils/axios';
 
@@ -49,6 +50,7 @@ const TimetableManagement = () => {
   const [staffList, setStaffList] = useState([]);
 
   const { user } = useAuth();
+  const { school } = useSchool();
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -295,6 +297,34 @@ const TimetableManagement = () => {
   };
 
   const filteredEntries = timetable.filter((item) => item.day_of_week === selectedDay);
+
+  const isSuperAdmin = user?.role === 'super_admin';
+  const isUnlocked = isSuperAdmin || school?.feature_timetable !== 0;
+
+  if (!isUnlocked) {
+    return (
+      <div className="min-h-screen bg-slate-900 text-slate-100 p-8 flex items-center justify-center">
+        <div className="bg-slate-800 text-white rounded-3xl p-8 shadow-xl text-center space-y-4 max-w-2xl mx-auto border border-purple-500/30">
+          <div className="w-16 h-16 rounded-3xl bg-amber-500/20 text-amber-400 flex items-center justify-center text-3xl font-extrabold mx-auto border border-amber-500/30">
+            🔒
+          </div>
+          <h2 className="text-2xl font-extrabold tracking-tight">Class Timetable - Locked Pro Feature</h2>
+          <p className="text-sm text-slate-300">
+            The Class Routine & Timetable module is not active for <strong>{school?.name || 'your school portal'}</strong>.
+          </p>
+          <div className="pt-4">
+            <a
+              href="mailto:support@waleedtech.com?subject=Upgrade to Unlock Class Timetable Feature"
+              className="inline-flex items-center space-x-2 px-6 py-3 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-extrabold text-xs rounded-xl shadow-lg transition"
+            >
+              <span>✨</span>
+              <span>Upgrade to Pro / Enterprise Tier</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-slate-900 text-slate-100 p-4 sm:p-6 lg:p-8">
