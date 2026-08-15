@@ -145,10 +145,10 @@ const SchoolManagement = () => {
     <DashboardLayout>
       <div className="space-y-6">
         {/* Header Desk */}
-        <div className="bg-gradient-to-r from-slate-900 to-purple-950 text-white rounded-3xl p-6 sm:p-8 shadow-xl flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="bg-gradient-to-r from-slate-900 via-purple-950 to-slate-900 text-white rounded-3xl p-6 sm:p-8 shadow-xl border border-purple-500/20 flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <div className="flex items-center space-x-2 mb-1">
-              <span className="px-2.5 py-0.5 bg-amber-500/20 text-amber-300 text-[10px] font-extrabold rounded-full border border-amber-500/30 uppercase tracking-widest">
+              <span className="px-2.5 py-0.5 bg-amber-500/20 text-amber-400 text-[10px] font-extrabold rounded-full border border-amber-500/30 uppercase tracking-widest">
                 Super Admin Control Desk
               </span>
             </div>
