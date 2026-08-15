@@ -1,10 +1,10 @@
-// File: frontend/src/pages/settings/SchoolManagement.jsx
-
 import React, { useState, useEffect } from 'react';
 import DashboardLayout from '../../components/DashboardLayout';
+import { useSchool } from '../../context/SchoolContext';
 import api from '../../utils/axios';
 
 const SchoolManagement = () => {
+  const { school } = useSchool();
   const [schools, setSchools] = useState([]);
   const [loading, setLoading] = useState(true);
   const [savingId, setSavingId] = useState(null);
@@ -145,7 +145,12 @@ const SchoolManagement = () => {
     <DashboardLayout>
       <div className="space-y-6">
         {/* Header Desk */}
-        <div className="bg-gradient-to-r from-slate-900 via-purple-950 to-slate-900 text-white rounded-3xl p-6 sm:p-8 shadow-xl border border-purple-500/20 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div 
+          style={{
+            background: `linear-gradient(135deg, ${school?.secondary_color || '#0f172a'} 0%, ${school?.primary_color || '#1e1b4b'} 100%)`
+          }}
+          className="text-white rounded-3xl p-6 sm:p-8 shadow-xl border border-purple-500/20 flex flex-col md:flex-row md:items-center justify-between gap-4"
+        >
           <div>
             <div className="flex items-center space-x-2 mb-1">
               <span className="px-2.5 py-0.5 bg-amber-500/20 text-amber-400 text-[10px] font-extrabold rounded-full border border-amber-500/30 uppercase tracking-widest">
@@ -162,7 +167,8 @@ const SchoolManagement = () => {
 
           <button
             onClick={() => setIsAddModalOpen(true)}
-            className="px-5 py-3 bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 font-extrabold text-xs rounded-2xl shadow-lg transition flex items-center space-x-2 shrink-0 self-start md:self-auto"
+            style={{ backgroundColor: school?.button_color || '#2563eb' }}
+            className="px-5 py-3 hover:brightness-110 text-white font-extrabold text-xs rounded-2xl shadow-lg transition flex items-center space-x-2 shrink-0 self-start md:self-auto"
           >
             <span className="text-base">➕</span>
             <span>Register New Client School</span>
