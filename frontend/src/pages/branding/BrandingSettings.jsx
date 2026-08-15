@@ -226,13 +226,12 @@ const BrandingSettings = ({ embedded = false }) => {
                 Customize portal theme, emails, SMS, login page, and certificates for your school identity.
               </p>
             </div>
+
+            <div className="bg-slate-800/80 border border-slate-700 px-4 py-2 rounded-2xl text-xs font-mono text-slate-300">
+              Engine: <strong className="text-amber-400">MarkazSchool Pro</strong> by Waleed Tech
+            </div>
           </div>
         )}
-          
-          <div className="bg-slate-800/80 border border-slate-700 px-4 py-2 rounded-2xl text-xs font-mono text-slate-300">
-            Engine: <strong className="text-amber-400">MarkazSchool Pro</strong> by Waleed Tech
-          </div>
-        </div>
 
         {/* Feedback Alert */}
         {feedback.message && (
