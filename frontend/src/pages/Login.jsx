@@ -1,11 +1,9 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { useSchool } from '../context/SchoolContext';
-import logoFull from '../assests/logo-ful.png';
+import logoIcon from '../assests/logo-icon.png';
 
 const Login = () => {
-  const { school } = useSchool();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -84,8 +82,11 @@ const Login = () => {
         
         {/* Header Branding */}
         <div className="bg-gradient-to-r from-blue-700 to-primary p-8 text-center text-white flex flex-col items-center justify-center">
-          <img src={logoFull} alt="MarkazSchool Pro" className="h-16 w-auto object-contain mb-3 drop-shadow-md" />
-          <p className="text-blue-100 text-xs font-medium">Official School Management Portal • Powered by Waleed Technologies</p>
+          <img src={logoIcon} alt="MarkazSchool Pro Icon" className="h-16 w-auto mx-auto drop-shadow-md object-contain" />
+          <h1 className="text-2xl font-black text-white tracking-tight mt-2">
+            MarkazSchool <span className="text-amber-400">Pro</span>
+          </h1>
+          <p className="text-blue-100 text-xs font-medium mt-1">Official School Management Portal • Powered by Waleed Technologies</p>
         </div>
 
         {/* Login Form */}
