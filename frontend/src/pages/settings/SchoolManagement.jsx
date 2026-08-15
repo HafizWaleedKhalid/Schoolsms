@@ -3,7 +3,7 @@ import DashboardLayout from '../../components/DashboardLayout';
 import { useSchool } from '../../context/SchoolContext';
 import api from '../../utils/axios';
 
-const SchoolManagement = () => {
+const SchoolManagement = ({ embedded = false }) => {
   const { school } = useSchool();
   const [schools, setSchools] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -141,39 +141,40 @@ const SchoolManagement = () => {
     }
   };
 
-  return (
-    <DashboardLayout>
+  const content = (
       <div className="space-y-6">
         {/* Header Desk */}
-        <div 
-          style={{
-            background: `linear-gradient(135deg, ${school?.secondary_color || '#0f172a'} 0%, ${school?.primary_color || '#1e1b4b'} 100%)`
-          }}
-          className="text-white rounded-3xl p-6 sm:p-8 shadow-xl border border-purple-500/20 flex flex-col md:flex-row md:items-center justify-between gap-4"
-        >
-          <div>
-            <div className="flex items-center space-x-2 mb-1">
-              <span className="px-2.5 py-0.5 bg-amber-500/20 text-amber-400 text-[10px] font-extrabold rounded-full border border-amber-500/30 uppercase tracking-widest">
-                Super Admin Control Desk
-              </span>
-            </div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
-              Client School & Feature License Management 🎛️
-            </h1>
-            <p className="text-purple-200 text-xs sm:text-sm mt-1">
-              Manage client school subscriptions, plan tiers, and 1-click feature access toggles.
-            </p>
-          </div>
-
-          <button
-            onClick={() => setIsAddModalOpen(true)}
-            style={{ backgroundColor: school?.button_color || '#2563eb' }}
-            className="px-5 py-3 hover:brightness-110 text-white font-extrabold text-xs rounded-2xl shadow-lg transition flex items-center space-x-2 shrink-0 self-start md:self-auto"
+        {!embedded && (
+          <div 
+            style={{
+              background: `linear-gradient(135deg, ${school?.secondary_color || '#0f172a'} 0%, ${school?.primary_color || '#1e1b4b'} 100%)`
+            }}
+            className="text-white rounded-3xl p-6 sm:p-8 shadow-xl border border-purple-500/20 flex flex-col md:flex-row md:items-center justify-between gap-4"
           >
-            <span className="text-base">➕</span>
-            <span>Register New Client School</span>
-          </button>
-        </div>
+            <div>
+              <div className="flex items-center space-x-2 mb-1">
+                <span className="px-2.5 py-0.5 bg-amber-500/20 text-amber-400 text-[10px] font-extrabold rounded-full border border-amber-500/30 uppercase tracking-widest">
+                  Super Admin Control Desk
+                </span>
+              </div>
+              <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
+                Client School & Feature License Management 🎛️
+              </h1>
+              <p className="text-purple-200 text-xs sm:text-sm mt-1">
+                Manage client school subscriptions, plan tiers, and 1-click feature access toggles.
+              </p>
+            </div>
+
+            <button
+              onClick={() => setIsAddModalOpen(true)}
+              style={{ backgroundColor: school?.button_color || '#2563eb' }}
+              className="px-5 py-3 hover:brightness-110 text-white font-extrabold text-xs rounded-2xl shadow-lg transition flex items-center space-x-2 shrink-0 self-start md:self-auto"
+            >
+              <span className="text-base">➕</span>
+              <span>Register New Client School</span>
+            </button>
+          </div>
+        )}
 
         {message && (
           <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold flex items-center gap-2">
@@ -417,8 +418,10 @@ const SchoolManagement = () => {
           </div>
         </div>
       )}
-    </DashboardLayout>
+    </div>
   );
+
+  return embedded ? content : <DashboardLayout>{content}</DashboardLayout>;
 };
 
 export default SchoolManagement;

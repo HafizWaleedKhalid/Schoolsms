@@ -53,8 +53,8 @@ import TimetableManagement from './pages/timetable/TimetableManagement';
 import MyTimetable from './pages/timetable/MyTimetable';
 import IDCardGenerator from './pages/idcards/IDCardGenerator';
 import AITestGenerator from './pages/aitests/AITestGenerator';
-import SavedTests from './pages/aitests/SavedTests';
 import BrandingSettings from './pages/branding/BrandingSettings';
+import SuperAdminHub from './pages/admin/SuperAdminHub';
 import Unauthorized from './pages/Unauthorized';
 
 function AppHeader({ onInstallClick }) {
@@ -388,28 +388,26 @@ function App() {
             }
           />
 
+          {/* Master Super Admin Hub & Redirects */}
+          <Route
+            path="/admin/super-settings"
+            element={
+              <ProtectedRoute allowedRoles={['super_admin']}>
+                <SuperAdminHub />
+              </ProtectedRoute>
+            }
+          />
+          <Route path="/settings/schools" element={<Navigate to="/admin/super-settings?tab=schools" replace />} />
+          <Route path="/settings/school-settings" element={<Navigate to="/admin/super-settings?tab=settings" replace />} />
+          <Route path="/branding" element={<Navigate to="/admin/super-settings?tab=branding" replace />} />
+          <Route path="/settings/users" element={<Navigate to="/admin/super-settings?tab=users" replace />} />
+
           {/* Protected White Label & User Management Settings Routes */}
           <Route
             path="/settings"
             element={
               <ProtectedRoute allowedRoles={['super_admin', 'admin', 'principal']}>
                 <SchoolSettings />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/settings/users"
-            element={
-              <ProtectedRoute allowedRoles={['super_admin', 'admin', 'principal']}>
-                <UserManagement />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/settings/schools"
-            element={
-              <ProtectedRoute allowedRoles={['super_admin']}>
-                <SchoolManagement />
               </ProtectedRoute>
             }
           />
