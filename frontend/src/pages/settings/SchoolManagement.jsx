@@ -329,10 +329,9 @@ const SchoolManagement = ({ embedded = false }) => {
             ))}
           </div>
         )}
-      </div>
 
-      {/* Register New Client School Modal */}
-      {isAddModalOpen && (
+        {/* Register New Client School Modal */}
+        {isAddModalOpen && (
         <div className="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4">
           <div className="bg-white rounded-3xl p-6 sm:p-8 max-w-md w-full shadow-2xl border border-purple-100 space-y-6">
             <div className="flex items-center justify-between border-b border-purple-50 pb-4">
