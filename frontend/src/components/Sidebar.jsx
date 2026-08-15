@@ -1,9 +1,9 @@
-// File: frontend/src/components/Sidebar.jsx
-
 import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useSchool } from '../context/SchoolContext';
+import logoHorizontal from '../assests/logo-horizontal.png';
+import logoIcon from '../assests/logo-icon.png';
 
 const Sidebar = ({ isCollapsed, setIsCollapsed }) => {
   const { user } = useAuth();
@@ -231,14 +231,10 @@ const Sidebar = ({ isCollapsed, setIsCollapsed }) => {
       {/* Top App Header & Logo */}
       <div className="h-16 px-4 flex items-center justify-between border-b border-purple-100/80">
         <Link to="/" className="flex items-center space-x-2.5 overflow-hidden">
-          <div className="w-9 h-9 rounded-xl bg-purple-600 text-white flex items-center justify-center font-extrabold text-base shadow-purple-glow shrink-0">
-            🎓
-          </div>
-          {!isCollapsed && (
-            <div className="leading-tight truncate">
-              <span className="font-extrabold text-sm text-purple-950 tracking-tight block truncate">MarkazSchool Pro</span>
-              <span className="text-[9px] font-bold text-purple-600 tracking-wider uppercase block">POWERED BY WALEED TECH</span>
-            </div>
+          {isCollapsed ? (
+            <img src={logoIcon} alt="Logo Icon" className="h-9 w-auto object-contain shrink-0" />
+          ) : (
+            <img src={logoHorizontal} alt="MarkazSchool Pro" className="h-9 w-auto object-contain shrink-0" />
           )}
         </Link>
         <button
