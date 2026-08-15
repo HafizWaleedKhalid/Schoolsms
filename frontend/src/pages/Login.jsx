@@ -78,7 +78,7 @@ const Login = () => {
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-slate-100 px-4 py-12">
-      <div className="w-full max-w-md bg-white rounded-2xl shadow-xl border border-slate-100 overflow-hidden">
+      <div className="w-full max-w-lg bg-white rounded-2xl shadow-xl border border-slate-100 overflow-hidden">
         
         {/* Header Branding */}
         <div className="bg-gradient-to-r from-blue-700 to-primary p-8 text-center text-white flex flex-col items-center justify-center">
@@ -86,7 +86,7 @@ const Login = () => {
           <h1 className="text-2xl font-black text-white tracking-tight mt-2">
             MarkazSchool <span className="text-amber-400">Pro</span>
           </h1>
-          <p className="text-blue-100 text-xs font-medium mt-1">Official School Management Portal • Powered by Waleed Technologies</p>
+          <p className="text-blue-100 text-xs font-medium mt-1 whitespace-nowrap">Official School Management Portal • Powered by Waleed Technologies</p>
         </div>
 
         {/* Login Form */}
@@ -188,7 +188,7 @@ const Login = () => {
         </div>
 
         {/* Vendor Footer Attribution */}
-        <div className="bg-slate-50 border-t border-slate-100 p-4 text-center text-xs text-slate-500 font-medium">
+        <div className="bg-slate-50 border-t border-slate-100 p-4 text-center text-xs text-slate-500 font-medium whitespace-nowrap">
           © {new Date().getFullYear()} <strong>MarkazSchool Pro</strong> • Powered & Maintained by <strong className="text-purple-700">Waleed Technologies</strong>
         </div>
       </div>
