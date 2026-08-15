@@ -53,16 +53,16 @@ const getSchoolSettings = async (req, res) => {
         message: 'Default school settings loaded',
         data: {
           id: schoolId,
-          name: 'Excellence International School',
+          name: 'Client School Portal',
           logo: null,
           stamp: null,
-          address: '123 Academic Avenue, Educational Zone',
-          phone: '+1 (555) 019-2834',
-          email: 'info@school.edu',
+          address: 'Main Campus Address',
+          phone: '',
+          email: '',
           primary_color: '#2563eb',
           secondary_color: '#0f172a',
           session_year: '2026',
-          principal_name: 'Dr. Arthur Pendelton',
+          principal_name: 'Principal',
           principal_signature: null,
           favicon: null,
           receipt_header: 'Official Fee Payment Receipt',
@@ -71,9 +71,9 @@ const getSchoolSettings = async (req, res) => {
           license_expiry: '2027-12-31',
           is_licensed: 1,
           max_students: 2000,
-          contact_phone: '+1 (555) 019-2834',
-          contact_email: 'support@school.edu',
-          website: 'https://www.school.edu'
+          contact_phone: '',
+          contact_email: '',
+          website: ''
         }
       });
     }

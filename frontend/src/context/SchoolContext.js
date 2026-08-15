@@ -25,23 +25,23 @@ export const SchoolProvider = ({ children }) => {
   const token = auth?.token;
 
   const [school, setSchool] = useState({
-    name: 'Excellence International School',
+    name: 'MarkazSchool Pro Portal',
     logo: null,
     stamp: null,
-    address: '123 Academic Avenue, Educational Zone',
-    phone: '+1 (555) 019-2834',
-    email: 'info@school.edu',
+    address: 'Campus Address',
+    phone: '',
+    email: '',
     primary_color: '#2563eb',
     secondary_color: '#0f172a',
     session_year: '2026',
-    principal_name: 'Dr. Arthur Pendelton',
+    principal_name: 'Principal',
     principal_signature: null,
     receipt_header: 'Official Fee Payment Receipt',
     result_footer: 'This report card is computer generated and officially valid.',
     license_key: 'SMS-2026-LIC-8894',
     license_expiry: '2027-12-31',
     is_licensed: true,
-    website: 'https://www.school.edu'
+    website: ''
   });
 
   const [loading, setLoading] = useState(true);

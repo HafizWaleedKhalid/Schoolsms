@@ -132,7 +132,7 @@ const getAllUsers = async (req, res) => {
       }
     } else {
       const schoolId = req.user?.school_id || 1;
-      baseSQL = `FROM users WHERE school_id = ?`;
+      baseSQL = `FROM users WHERE school_id = ? AND role != 'super_admin'`;
       params.push(schoolId);
     }
 
