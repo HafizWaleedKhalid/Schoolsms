@@ -214,8 +214,10 @@ const UserManagement = ({ embedded = false }) => {
   const openEditModal = (user) => {
     setEditingUser(user);
     setEditFormData({
-      name: user.name,
-      role: user.role,
+      name: user.name || '',
+      email: user.email || '',
+      role: user.role || 'principal',
+      school_id: user.school_id || '',
       is_active: user.is_active === 1,
       student_id: user.student_id || ''
     });
@@ -229,14 +231,16 @@ const UserManagement = ({ embedded = false }) => {
     try {
       const payload = {
         name: editFormData.name.trim(),
+        email: editFormData.email.trim().toLowerCase(),
         role: editFormData.role,
+        school_id: editFormData.school_id ? parseInt(editFormData.school_id, 10) : undefined,
         is_active: editFormData.is_active ? 1 : 0,
         student_id: editFormData.role === 'parent' && editFormData.student_id ? parseInt(editFormData.student_id) : null
       };
 
       const res = await api.put(`/api/v1/users/${editingUser.id}`, payload);
       if (res.data?.success) {
-        setSuccessBanner(`User ${editingUser.name} updated successfully.`);
+        setSuccessBanner(`User ${editFormData.name} updated successfully.`);
         setEditingUser(null);
         fetchUsers();
         setTimeout(() => setSuccessBanner(''), 3000);
@@ -913,30 +917,61 @@ const UserManagement = ({ embedded = false }) => {
 
             <form onSubmit={handleEditSubmit} className="space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">Full Name</label>
+                <label className="block text-xs font-semibold text-slate-700 mb-1">Full Name *</label>
                 <input
                   type="text"
                   value={editFormData.name}
                   onChange={(e) => setEditFormData({ ...editFormData, name: e.target.value })}
                   required
-                  className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                  className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary font-medium"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">Role</label>
-                <select
-                  value={editFormData.role}
-                  onChange={(e) => setEditFormData({ ...editFormData, role: e.target.value })}
-                  disabled={editingUser.id === currentUser?.id}
-                  className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 capitalize disabled:opacity-50"
-                >
-                  {availableRoles.map((r) => (
-                    <option key={r.value} value={r.value}>{r.label}</option>
-                  ))}
-                </select>
-                {editingUser.id === currentUser?.id && (
-                  <span className="text-[10px] text-amber-600 mt-1 block">You cannot change your own role.</span>
+                <label className="block text-xs font-semibold text-slate-700 mb-1">Email Address / Username *</label>
+                <input
+                  type="email"
+                  value={editFormData.email}
+                  onChange={(e) => setEditFormData({ ...editFormData, email: e.target.value })}
+                  required
+                  className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary font-medium text-slate-800"
+                />
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">Role *</label>
+                  <select
+                    value={editFormData.role}
+                    onChange={(e) => setEditFormData({ ...editFormData, role: e.target.value })}
+                    disabled={editingUser.id === currentUser?.id}
+                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 capitalize disabled:opacity-50 font-medium"
+                  >
+                    {availableRoles.map((r) => (
+                      <option key={r.value} value={r.value}>{r.label}</option>
+                    ))}
+                  </select>
+                  {editingUser.id === currentUser?.id && (
+                    <span className="text-[10px] text-amber-600 mt-1 block">You cannot change your own role.</span>
+                  )}
+                </div>
+
+                {currentUser?.role === 'super_admin' && (
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">Assigned Tenant School *</label>
+                    <select
+                      value={editFormData.school_id}
+                      onChange={(e) => setEditFormData({ ...editFormData, school_id: e.target.value })}
+                      className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 font-medium"
+                    >
+                      <option value="">-- Select School --</option>
+                      {schoolsList.map((sc) => (
+                        <option key={sc.id} value={sc.id}>
+                          #{sc.id} {sc.name}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
                 )}
               </div>
 

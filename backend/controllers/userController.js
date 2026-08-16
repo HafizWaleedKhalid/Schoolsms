@@ -230,17 +230,18 @@ const getUserById = async (req, res) => {
  */
 const updateUser = async (req, res) => {
   try {
-    const schoolId = req.user?.school_id || 1;
+    const currentSchoolId = req.user?.school_id || 1;
     const currentUserId = req.user?.id;
     const currentUserRole = req.user?.role;
     const { id } = req.params;
-    const { name, role, is_active, student_id } = req.body;
+    const { name, email, role, is_active, student_id, school_id } = req.body;
 
-    // Check if target user exists
-    const [existing] = await pool.query(
-      `SELECT id, role FROM users WHERE id = ? AND school_id = ?`,
-      [id, schoolId]
-    );
+    let existing;
+    if (currentUserRole === 'super_admin') {
+      [existing] = await pool.query(`SELECT id, role, email, school_id FROM users WHERE id = ?`, [id]);
+    } else {
+      [existing] = await pool.query(`SELECT id, role, email, school_id FROM users WHERE id = ? AND school_id = ?`, [id, currentSchoolId]);
+    }
 
     if (!existing || existing.length === 0) {
       return res.status(404).json({
@@ -279,17 +280,39 @@ const updateUser = async (req, res) => {
       });
     }
 
+    // Check duplicate email if changed
+    if (email && email.trim().toLowerCase() !== existing[0].email.toLowerCase()) {
+      const [dup] = await pool.query('SELECT id FROM users WHERE email = ? AND id != ?', [email.trim().toLowerCase(), id]);
+      if (dup.length > 0) {
+        return res.status(400).json({
+          success: false,
+          message: `An account with email "${email.trim()}" already exists.`,
+          data: null
+        });
+      }
+    }
+
     const updates = [];
     const params = [];
 
-    if (name) {
+    if (name && name.trim()) {
       updates.push('name = ?');
       params.push(name.trim());
+    }
+
+    if (email && email.trim()) {
+      updates.push('email = ?');
+      params.push(email.trim().toLowerCase());
     }
 
     if (role) {
       updates.push('role = ?');
       params.push(role);
+    }
+
+    if (school_id && currentUserRole === 'super_admin') {
+      updates.push('school_id = ?');
+      params.push(parseInt(school_id, 10));
     }
 
     if (is_active !== undefined) {
@@ -310,20 +333,20 @@ const updateUser = async (req, res) => {
       });
     }
 
-    params.push(id, schoolId);
+    params.push(id);
 
-    const updateSQL = `UPDATE users SET ${updates.join(', ')} WHERE id = ? AND school_id = ?`;
+    const updateSQL = `UPDATE users SET ${updates.join(', ')} WHERE id = ?`;
     await pool.query(updateSQL, params);
 
     const [rows] = await pool.query(
       `SELECT id, school_id, name, email, role, is_active, student_id, last_login, created_at
-       FROM users WHERE id = ? AND school_id = ?`,
-      [id, schoolId]
+       FROM users WHERE id = ?`,
+      [id]
     );
 
     return res.status(200).json({
       success: true,
-      message: 'User updated successfully',
+      message: 'User account updated successfully',
       data: rows[0]
     });
   } catch (error) {
