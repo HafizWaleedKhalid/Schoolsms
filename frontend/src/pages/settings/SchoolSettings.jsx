@@ -202,7 +202,7 @@ const SchoolSettings = ({ embedded = false }) => {
         const url = URL.createObjectURL(blob);
         const link = document.createElement('a');
         link.href = url;
-        link.download = `backup-${schoolSettings.name ? schoolSettings.name.replace(/\s+/g, '_') : 'school'}-${Date.now()}.json`;
+        link.download = `backup-${generalData.name ? generalData.name.replace(/\s+/g, '_') : 'school'}-${Date.now()}.json`;
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
