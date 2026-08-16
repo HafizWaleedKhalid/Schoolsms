@@ -123,6 +123,20 @@ const configureSettingsRoutes = async () => {
       settingsController.createSchool
     );
 
+    // POST /api/v1/settings/schools/provision - Single-step provision school & principal account (super_admin)
+    router.post(
+      '/schools/provision',
+      checkRole('super_admin'),
+      settingsController.provisionSchool
+    );
+
+    // GET /api/v1/settings/audit-logs - System action audit logs (super_admin)
+    router.get(
+      '/audit-logs',
+      checkRole('super_admin'),
+      settingsController.getAuditLogs
+    );
+
   } catch (error) {
     console.error('Error configuring settings routes:', error.message);
   }

@@ -389,17 +389,17 @@ function App() {
 
           {/* Master Super Admin Hub & Redirects */}
           <Route
-            path="/admin/super-settings"
+            path="/admin/hub"
             element={
               <ProtectedRoute allowedRoles={['super_admin']}>
                 <SuperAdminHub />
               </ProtectedRoute>
             }
           />
-          <Route path="/settings/schools" element={<Navigate to="/admin/super-settings?tab=schools" replace />} />
-          <Route path="/settings/school-settings" element={<Navigate to="/admin/super-settings?tab=settings" replace />} />
-          <Route path="/branding" element={<Navigate to="/admin/super-settings?tab=branding" replace />} />
-          <Route path="/settings/users" element={<Navigate to="/admin/super-settings?tab=users" replace />} />
+          <Route path="/admin/super-settings" element={<Navigate to="/admin/hub" replace />} />
+          <Route path="/settings/schools" element={<Navigate to="/admin/hub?tab=schools" replace />} />
+          <Route path="/settings/school-settings" element={<Navigate to="/admin/hub?tab=branding" replace />} />
+          <Route path="/branding" element={<Navigate to="/admin/hub?tab=branding" replace />} />
 
           {/* Protected White Label & User Management Settings Routes */}
           <Route

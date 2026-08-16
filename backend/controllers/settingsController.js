@@ -3,6 +3,7 @@
 const pool = require('../config/db');
 const path = require('path');
 const fs = require('fs');
+const bcrypt = require('bcryptjs');
 
 /**
  * Fetch complete settings record for current school
@@ -577,6 +578,150 @@ const createSchool = async (req, res) => {
       success: false,
       message: error.sqlMessage || error.message || 'Failed to create client school.'
     });
+/**
+ * Single-Step Atomic School + Principal Account Provisioning
+ */
+const provisionSchool = async (req, res) => {
+  const connection = await pool.getConnection();
+  try {
+    const {
+      name,
+      phone,
+      address,
+      max_students = 500,
+      plan_tier = 'pro',
+      duration_months = 12,
+      feature_ai_test_gen = 1,
+      feature_id_cards = 1,
+      feature_timetable = 1,
+      principal_name,
+      principal_email,
+      principal_password
+    } = req.body;
+
+    if (!name || !principal_name || !principal_email || !principal_password) {
+      return res.status(400).json({
+        success: false,
+        message: 'School Name, Principal Name, Principal Email, and Password are required.'
+      });
+    }
+
+    await connection.beginTransaction();
+
+    // Check if principal email already exists
+    const [existingUsers] = await connection.query(
+      'SELECT id FROM users WHERE email = ?',
+      [principal_email]
+    );
+
+    if (existingUsers.length > 0) {
+      await connection.rollback();
+      return res.status(400).json({
+        success: false,
+        message: `An account with email "${principal_email}" already exists.`
+      });
+    }
+
+    // Auto-generate License Key & Expiry Date
+    const licenseKey = `MSPRO-${plan_tier.toUpperCase()}-${Math.floor(1000 + Math.random() * 9000)}-${Date.now().toString().slice(-4)}`;
+    const months = parseInt(duration_months, 10) || 12;
+    const expiryDate = new Date();
+    expiryDate.setMonth(expiryDate.getMonth() + months);
+    const expiryDateStr = expiryDate.toISOString().split('T')[0];
+
+    // 1. Insert Tenant School
+    const insertSchoolSQL = `
+      INSERT INTO schools 
+        (name, phone, address, max_students, plan_tier, license_key, license_expiry, is_licensed,
+         feature_ai_insights, feature_ai_test_gen, feature_id_cards, feature_timetable, vendor_name)
+      VALUES (?, ?, ?, ?, ?, ?, ?, 1, ?, ?, ?, ?, 'Waleed Technologies')
+    `;
+
+    const [schoolResult] = await connection.query(insertSchoolSQL, [
+      name,
+      phone || null,
+      address || null,
+      parseInt(max_students, 10) || 500,
+      plan_tier,
+      licenseKey,
+      expiryDateStr,
+      plan_tier === 'enterprise' ? 1 : 0,
+      feature_ai_test_gen ? 1 : 0,
+      feature_id_cards ? 1 : 0,
+      feature_timetable ? 1 : 0
+    ]);
+
+    const newSchoolId = schoolResult.insertId;
+
+    // 2. Hash Principal Password & Insert User
+    const hashedPassword = await bcrypt.hash(principal_password, 10);
+    const insertUserSQL = `
+      INSERT INTO users (name, email, password, role, school_id, is_active)
+      VALUES (?, ?, ?, 'principal', ?, 1)
+    `;
+
+    const [userResult] = await connection.query(insertUserSQL, [
+      principal_name,
+      principal_email,
+      hashedPassword,
+      newSchoolId
+    ]);
+
+    await connection.commit();
+
+    return res.status(201).json({
+      success: true,
+      message: `Tenant School "${name}" and Principal account created successfully!`,
+      data: {
+        school_id: newSchoolId,
+        school_name: name,
+        license_key: licenseKey,
+        license_expiry: expiryDateStr,
+        plan_tier,
+        principal_id: userResult.insertId,
+        principal_name,
+        principal_email,
+        temporary_password: principal_password
+      }
+    });
+  } catch (error) {
+    await connection.rollback();
+    console.error('Error provisioning school:', error);
+    return res.status(500).json({
+      success: false,
+      message: error.sqlMessage || error.message || 'Failed to provision school.'
+    });
+  } finally {
+    connection.release();
+  }
+};
+
+/**
+ * Fetch system audit logs for Super Admin
+ */
+const getAuditLogs = async (req, res) => {
+  try {
+    const query = `
+      SELECT 
+        al.id,
+        al.action,
+        al.module,
+        al.ip,
+        al.created_at,
+        u.name as user_name,
+        u.email as user_email,
+        s.name as school_name
+      FROM audit_logs al
+      LEFT JOIN users u ON al.user_id = u.id
+      LEFT JOIN schools s ON al.school_id = s.id
+      ORDER BY al.created_at DESC
+      LIMIT 100
+    `;
+    const [rows] = await pool.query(query);
+    return res.json({ success: true, data: rows || [] });
+  } catch (error) {
+    console.error('Error fetching audit logs:', error);
+    return res.status(500).json({ success: false, message: 'Failed to fetch audit logs.' });
   }
 };
 
@@ -591,5 +736,7 @@ module.exports = {
   getAllSchools,
   updateSchoolFeatures,
   deleteSchool,
-  createSchool
+  createSchool,
+  provisionSchool,
+  getAuditLogs
 };
