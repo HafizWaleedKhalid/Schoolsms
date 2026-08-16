@@ -188,6 +188,34 @@ const SchoolSettings = ({ embedded = false }) => {
     }
   };
 
+  const [downloadingBackup, setDownloadingBackup] = useState(false);
+
+  const handleDownloadSelfBackup = async () => {
+    try {
+      setDownloadingBackup(true);
+      setError(null);
+      const schoolId = user?.school_id || 1;
+      const res = await api.get(`/api/v1/settings/schools/${schoolId}/backup`);
+      if (res.data?.success) {
+        const jsonStr = JSON.stringify(res.data.data, null, 2);
+        const blob = new Blob([jsonStr], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `backup-${schoolSettings.name ? schoolSettings.name.replace(/\s+/g, '_') : 'school'}-${Date.now()}.json`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        setMsg('Complete deep tenant backup snapshot downloaded successfully!');
+      }
+    } catch (err) {
+      console.error('Error downloading backup:', err);
+      setError(err.response?.data?.message || 'Failed to download tenant backup snapshot.');
+    } finally {
+      setDownloadingBackup(false);
+    }
+  };
+
   /**
    * Update License (Super Admin only)
    */
@@ -298,12 +326,28 @@ const SchoolSettings = ({ embedded = false }) => {
           </div>
         )}
 
-        {error && (
-          <div className="p-4 bg-red-50 border-l-4 border-red-500 text-red-800 rounded-xl text-sm flex items-center justify-between shadow-sm">
-            <span>{error}</span>
-            <button onClick={() => setError(null)} className="font-bold text-red-600">✕</button>
+        {/* Tenant Backup Self-Service Banner */}
+        <div className="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-2">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h3 className="font-bold text-slate-800 text-sm flex items-center gap-2">
+                <span>📥 Tenant Data Backup & Disaster Recovery</span>
+              </h3>
+              <p className="text-xs text-slate-500 mt-0.5">
+                Export a complete, tenant-isolated JSON snapshot of your school's data records (Students, Staff, User Accounts, Timetable, Fees & Settings).
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={handleDownloadSelfBackup}
+              disabled={downloadingBackup}
+              className="px-5 py-2.5 bg-gradient-to-r from-indigo-600 to-blue-600 hover:brightness-110 text-white font-bold text-xs rounded-xl shadow-sm transition whitespace-nowrap flex items-center gap-2 disabled:opacity-50"
+            >
+              <span className="text-sm">📥</span>
+              <span>{downloadingBackup ? 'Generating Backup...' : 'Download Full School Backup'}</span>
+            </button>
           </div>
-        )}
+        </div>
 
         {/* TAB 1: General Settings */}
         {activeTab === 'general' && (

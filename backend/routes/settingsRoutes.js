@@ -151,10 +151,10 @@ const configureSettingsRoutes = async () => {
       settingsController.toggleSchoolStatus
     );
 
-    // GET /api/v1/settings/schools/:id/backup - Export JSON backup of tenant school (super_admin)
+    // GET /api/v1/settings/schools/:id/backup - Export JSON backup of tenant school (super_admin, principal, admin)
     router.get(
       '/schools/:id/backup',
-      checkRole('super_admin'),
+      checkRole('super_admin', 'principal', 'admin'),
       settingsController.exportSchoolBackup
     );
 

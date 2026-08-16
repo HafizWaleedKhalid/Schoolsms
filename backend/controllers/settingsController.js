@@ -808,30 +808,60 @@ const toggleSchoolStatus = async (req, res) => {
 const exportSchoolBackup = async (req, res) => {
   try {
     const { id } = req.params;
-    const [[schoolRow]] = await pool.query('SELECT * FROM schools WHERE id = ?', [id]);
-    if (!schoolRow) {
-      return res.status(404).json({ success: false, message: 'School not found.' });
+    const currentUser = req.user;
+
+    // Security check: non-super_admin users can only backup their own school
+    if (currentUser?.role !== 'super_admin' && parseInt(currentUser?.school_id, 10) !== parseInt(id, 10)) {
+      return res.status(403).json({
+        success: false,
+        message: 'Unauthorized: You can only export backup snapshots for your own tenant school.'
+      });
     }
 
-    const [[{ student_count }]] = await pool.query('SELECT COUNT(*) as student_count FROM students WHERE school_id = ?', [id]).catch(() => [[{ student_count: 0 }]]);
-    const [[{ staff_count }]] = await pool.query('SELECT COUNT(*) as staff_count FROM users WHERE school_id = ? AND role IN ("teacher", "accountant", "staff")', [id]).catch(() => [[{ staff_count: 0 }]]);
-    const [[{ user_count }]] = await pool.query('SELECT COUNT(*) as user_count FROM users WHERE school_id = ?', [id]).catch(() => [[{ user_count: 0 }]]);
+    const [[schoolRow]] = await pool.query('SELECT * FROM schools WHERE id = ?', [id]);
+    if (!schoolRow) {
+      return res.status(404).json({ success: false, message: 'Tenant school record not found.' });
+    }
+
+    // Fetch tenant-isolated record arrays
+    const [usersRows] = await pool.query(
+      'SELECT id, school_id, name, email, role, is_active, student_id, last_login, created_at FROM users WHERE school_id = ?',
+      [id]
+    ).catch(() => [[]]);
+
+    const [studentRows] = await pool.query('SELECT * FROM students WHERE school_id = ?', [id]).catch(() => [[]]);
+    const [staffRows] = await pool.query('SELECT * FROM staff WHERE school_id = ?', [id]).catch(() => [[]]);
+    const [timetableRows] = await pool.query('SELECT * FROM timetable WHERE school_id = ?', [id]).catch(() => [[]]);
+    const [feeRows] = await pool.query('SELECT * FROM fees WHERE school_id = ?', [id]).catch(() => [[]]);
+    const [examRows] = await pool.query('SELECT * FROM exams WHERE school_id = ?', [id]).catch(() => [[]]);
 
     const backupSnapshot = {
       backup_timestamp: new Date().toISOString(),
-      generator: 'MarkazSchool Pro Super Admin HQ',
+      generator: 'MarkazSchool Pro SaaS Engine',
+      school_id: parseInt(id, 10),
       tenant_school: schoolRow,
       statistics: {
-        total_students: student_count,
-        total_staff: staff_count,
-        total_users: user_count
+        total_students: studentRows.length,
+        total_staff: staffRows.length,
+        total_users: usersRows.length,
+        total_timetable_schedules: timetableRows.length,
+        total_fee_records: feeRows.length,
+        total_exam_records: examRows.length
+      },
+      tenant_data: {
+        users: usersRows,
+        students: studentRows,
+        staff: staffRows,
+        timetable: timetableRows,
+        fees: feeRows,
+        exams: examRows
       }
     };
 
     return res.json({ success: true, data: backupSnapshot });
   } catch (error) {
     console.error('Error exporting school backup:', error);
-    return res.status(500).json({ success: false, message: 'Failed to export backup.' });
+    return res.status(500).json({ success: false, message: 'Failed to export deep tenant backup.' });
   }
 };
 
