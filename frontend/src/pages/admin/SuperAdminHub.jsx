@@ -169,6 +169,48 @@ const SuperAdminHub = () => {
     }
   };
 
+  // Helper: Render Dynamic Expiry Warning Badges
+  const renderExpiryStatusBadge = (expiryDateStr) => {
+    if (!expiryDateStr) {
+      return <span className="px-2 py-0.5 bg-purple-100 text-purple-800 text-[10px] font-bold rounded-full border border-purple-200">♾️ Lifetime / Unset</span>;
+    }
+    const expiryDate = new Date(expiryDateStr);
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    const diffMs = expiryDate.getTime() - today.getTime();
+    const diffDays = Math.ceil(diffMs / (1000 * 60 * 60 * 24));
+
+    if (diffDays < 0) {
+      return (
+        <div className="space-y-0.5">
+          <div className="text-[11px] font-extrabold text-rose-700">Expires: {expiryDate.toLocaleDateString()}</div>
+          <span className="inline-block px-2 py-0.5 bg-rose-100 text-rose-800 text-[10px] font-black rounded-full border border-rose-300">
+            ⚠️ EXPIRED ({Math.abs(diffDays)}d ago)
+          </span>
+        </div>
+      );
+    } else if (diffDays <= 30) {
+      return (
+        <div className="space-y-0.5">
+          <div className="text-[11px] font-extrabold text-amber-700">Expires: {expiryDate.toLocaleDateString()}</div>
+          <span className="inline-block px-2 py-0.5 bg-amber-100 text-amber-900 text-[10px] font-black rounded-full border border-amber-300">
+            ⏳ EXPIRING SOON ({diffDays}d left)
+          </span>
+        </div>
+      );
+    } else {
+      return (
+        <div className="space-y-0.5">
+          <div className="text-[11px] font-semibold text-slate-600">Expires: {expiryDate.toLocaleDateString()}</div>
+          <span className="inline-block px-2 py-0.5 bg-emerald-50 text-emerald-700 text-[10px] font-bold rounded-full border border-emerald-200">
+            🟢 Active ({diffDays}d left)
+          </span>
+        </div>
+      );
+    }
+  };
+
   useEffect(() => {
     fetchSchoolsData();
     if (activeTab === 'system') {
@@ -506,7 +548,7 @@ const SuperAdminHub = () => {
                           </span>
                         </td>
                         <td className="p-3 font-mono text-[11px] text-slate-800 font-semibold">{s.license_key || 'MSPRO-FREE'}</td>
-                        <td className="p-3 font-medium text-slate-600">{s.license_expiry ? new Date(s.license_expiry).toLocaleDateString() : 'Lifetime / Unset'}</td>
+                        <td className="p-3 font-medium text-slate-600">{renderExpiryStatusBadge(s.license_expiry)}</td>
                         <td className="p-3">
                           <span className={`px-2 py-0.5 text-[10px] font-bold rounded-full ${
                             s.is_licensed !== 0 ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'
@@ -614,9 +656,7 @@ const SuperAdminHub = () => {
 
                           <td className="p-4 space-y-1">
                             <div className="font-mono text-[11px] font-bold text-slate-800">{s.license_key || 'MSPRO-FREE'}</div>
-                            <div className="text-[11px] text-slate-500 font-semibold">
-                              Expires: {s.license_expiry ? new Date(s.license_expiry).toLocaleDateString() : 'Lifetime / Unset'}
-                            </div>
+                            {renderExpiryStatusBadge(s.license_expiry)}
                           </td>
 
                           <td className="p-4">

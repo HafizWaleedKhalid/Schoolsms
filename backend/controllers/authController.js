@@ -55,6 +55,11 @@ const login = async (req, res) => {
       });
     }
 
+    // Update last_login timestamp in database
+    await pool.query('UPDATE users SET last_login = CURRENT_TIMESTAMP WHERE id = ?', [user.id]).catch((err) => {
+      console.error('Error updating last_login timestamp:', err.message);
+    });
+
     // Generate JWT token with secret and expiration from environment variables
     const secret = process.env.JWT_SECRET || 'school_ms_secret_waleed_2025';
     const expiresIn = process.env.JWT_EXPIRES || '7d';
