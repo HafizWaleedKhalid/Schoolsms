@@ -39,6 +39,7 @@ const SuperAdminHub = () => {
   // Provisioning Modal & Credential Summary Modal
   const [isProvisionModalOpen, setIsProvisionModalOpen] = useState(false);
   const [provisionSubmitting, setProvisionSubmitting] = useState(false);
+  const [provisionModalError, setProvisionModalError] = useState('');
   const [provisionFormData, setProvisionFormData] = useState({
     name: '',
     phone: '',
@@ -174,6 +175,7 @@ const SuperAdminHub = () => {
   const handleProvisionSubmit = async (e) => {
     e.preventDefault();
     setProvisionSubmitting(true);
+    setProvisionModalError('');
     setSchoolFeedback({ type: '', message: '' });
 
     try {
@@ -181,6 +183,7 @@ const SuperAdminHub = () => {
       if (response.data?.success) {
         setCreatedCredentials(response.data.data);
         setIsProvisionModalOpen(false);
+        setProvisionModalError('');
         fetchSchoolsData();
         // Reset form
         setProvisionFormData({
@@ -200,9 +203,11 @@ const SuperAdminHub = () => {
       }
     } catch (err) {
       console.error('Error provisioning school:', err);
+      const serverMsg = err.response?.data?.message || err.message || 'Failed to provision school & principal account.';
+      setProvisionModalError(serverMsg);
       setSchoolFeedback({
         type: 'error',
-        message: err.response?.data?.message || 'Failed to provision school & principal account.'
+        message: serverMsg
       });
     } finally {
       setProvisionSubmitting(false);
@@ -717,6 +722,16 @@ const SuperAdminHub = () => {
                 ✕
               </button>
             </div>
+
+            {provisionModalError && (
+              <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-bold flex items-center justify-between shadow-xs">
+                <div className="flex items-center space-x-2">
+                  <span className="text-base">⚠️</span>
+                  <span>{provisionModalError}</span>
+                </div>
+                <button type="button" onClick={() => setProvisionModalError('')} className="font-extrabold text-sm text-rose-500 hover:text-rose-900">&times;</button>
+              </div>
+            )}
 
             <form onSubmit={handleProvisionSubmit} className="space-y-6">
               

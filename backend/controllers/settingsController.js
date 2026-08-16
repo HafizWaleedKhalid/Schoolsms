@@ -599,26 +599,34 @@ const provisionSchool = async (req, res) => {
       principal_password
     } = req.body;
 
-    if (!name || !principal_name || !principal_email || !principal_password) {
-      return res.status(400).json({
-        success: false,
-        message: 'School Name, Principal Name, Principal Email, and Password are required.'
-      });
+    if (!name || !name.trim()) {
+      return res.status(400).json({ success: false, message: 'School Name is required.' });
+    }
+    if (!principal_name || !principal_name.trim()) {
+      return res.status(400).json({ success: false, message: 'Principal Full Name is required.' });
+    }
+    if (!principal_email || !principal_email.trim() || !principal_email.includes('@')) {
+      return res.status(400).json({ success: false, message: 'Valid Principal Email address is required.' });
+    }
+    if (!principal_password || principal_password.length < 6) {
+      return res.status(400).json({ success: false, message: 'Initial Temporary Password must be at least 6 characters long.' });
     }
 
     await connection.beginTransaction();
 
+    const normalizedEmail = principal_email.trim().toLowerCase();
+
     // Check if principal email already exists
     const [existingUsers] = await connection.query(
       'SELECT id FROM users WHERE email = ?',
-      [principal_email]
+      [normalizedEmail]
     );
 
     if (existingUsers.length > 0) {
       await connection.rollback();
       return res.status(400).json({
         success: false,
-        message: `An account with email "${principal_email}" already exists.`
+        message: `An account with email "${normalizedEmail}" already exists in the system.`
       });
     }
 
@@ -632,15 +640,16 @@ const provisionSchool = async (req, res) => {
     // 1. Insert Tenant School
     const insertSchoolSQL = `
       INSERT INTO schools 
-        (name, phone, address, max_students, plan_tier, license_key, license_expiry, is_licensed,
-         feature_ai_insights, feature_ai_test_gen, feature_id_cards, feature_timetable, vendor_name)
-      VALUES (?, ?, ?, ?, ?, ?, ?, 1, ?, ?, ?, ?, 'Waleed Technologies')
+        (name, phone, contact_phone, address, max_students, plan_tier, license_key, license_expiry, is_licensed,
+         feature_ai_insights, feature_ai_test_gen, feature_id_cards, feature_timetable, vendor_name, email, contact_email)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?, ?, ?, 'Waleed Technologies', ?, ?)
     `;
 
     const [schoolResult] = await connection.query(insertSchoolSQL, [
-      name,
-      phone || null,
-      address || null,
+      name.trim(),
+      phone ? phone.trim() : null,
+      phone ? phone.trim() : null,
+      address ? address.trim() : null,
       parseInt(max_students, 10) || 500,
       plan_tier,
       licenseKey,
@@ -648,7 +657,9 @@ const provisionSchool = async (req, res) => {
       plan_tier === 'enterprise' ? 1 : 0,
       feature_ai_test_gen ? 1 : 0,
       feature_id_cards ? 1 : 0,
-      feature_timetable ? 1 : 0
+      feature_timetable ? 1 : 0,
+      normalizedEmail,
+      normalizedEmail
     ]);
 
     const newSchoolId = schoolResult.insertId;
@@ -661,8 +672,8 @@ const provisionSchool = async (req, res) => {
     `;
 
     const [userResult] = await connection.query(insertUserSQL, [
-      principal_name,
-      principal_email,
+      principal_name.trim(),
+      normalizedEmail,
       hashedPassword,
       newSchoolId
     ]);
@@ -674,22 +685,22 @@ const provisionSchool = async (req, res) => {
       message: `Tenant School "${name}" and Principal account created successfully!`,
       data: {
         school_id: newSchoolId,
-        school_name: name,
+        school_name: name.trim(),
         license_key: licenseKey,
         license_expiry: expiryDateStr,
         plan_tier,
         principal_id: userResult.insertId,
-        principal_name,
-        principal_email,
+        principal_name: principal_name.trim(),
+        principal_email: normalizedEmail,
         temporary_password: principal_password
       }
     });
   } catch (error) {
     await connection.rollback();
     console.error('Error provisioning school:', error);
-    return res.status(500).json({
+    return res.status(400).json({
       success: false,
-      message: error.sqlMessage || error.message || 'Failed to provision school.'
+      message: error.sqlMessage || error.message || 'Failed to provision school & principal account.'
     });
   } finally {
     connection.release();
