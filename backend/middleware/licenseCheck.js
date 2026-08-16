@@ -23,12 +23,18 @@ const verifyLicense = async (req, res, next) => {
       const expiryDate = new Date(school.license_expiry);
       const today = new Date();
 
-      if (!isLicensed || expiryDate < today) {
-        return res.status(403).json({
-          success: false,
-          message: 'License expired. Contact developer.',
-          data: null
-        });
+      if (req.user?.role !== 'super_admin') {
+        if (!isLicensed || expiryDate < today) {
+          return res.status(403).json({
+            success: false,
+            license_expired: true,
+            message: 'Your school subscription license has expired. Please contact Support via Call or WhatsApp at 0317-1818108 to renew your license.',
+            data: {
+              contact_phone: '0317-1818108',
+              whatsapp_link: 'https://wa.me/923171818108?text=Hello%20Super%20Admin,%20I%20need%20to%20renew%20the%20license%20for%20my%20school.'
+            }
+          });
+        }
       }
     }
 

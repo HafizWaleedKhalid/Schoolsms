@@ -123,16 +123,89 @@ export const SchoolProvider = ({ children }) => {
     setSchool((prev) => ({ ...prev, ...updatedData }));
   };
 
+  // Check if school license is expired or suspended for non-super_admin users
+  const isLicenseExpired = Boolean(
+    token &&
+    user?.role !== 'super_admin' && (
+      school.is_licensed === 0 ||
+      school.is_licensed === false ||
+      (school.license_expiry && new Date(school.license_expiry).getTime() < new Date().setHours(0, 0, 0, 0))
+    )
+  );
+
   return (
     <SchoolContext.Provider
       value={{
         school,
         loading,
+        isLicenseExpired,
         reloadSchoolSettings: loadSchoolSettings,
         updateSchoolState
       }}
     >
       {children}
+
+      {/* License Expired / Suspended Lockout Overlay for Tenant Users */}
+      {isLicenseExpired && (
+        <div className="fixed inset-0 z-[99999] bg-slate-950/90 backdrop-blur-xl flex items-center justify-center p-4">
+          <div className="bg-gradient-to-b from-slate-900 to-indigo-950 border border-indigo-500/30 rounded-3xl p-8 max-w-lg w-full text-center text-white shadow-2xl space-y-6 animate-fadeIn">
+            <div className="w-16 h-16 rounded-3xl bg-rose-500/20 border border-rose-500/30 text-rose-400 flex items-center justify-center mx-auto text-3xl shadow-inner">
+              🔒
+            </div>
+
+            <div className="space-y-2">
+              <span className="px-3 py-1 bg-rose-500/20 text-rose-300 text-[11px] font-mono font-black uppercase tracking-wider rounded-full border border-rose-500/30 inline-block">
+                Subscription License Expired
+              </span>
+              <h2 className="text-2xl font-black text-white tracking-tight">
+                {school.name || 'Tenant School Portal'}
+              </h2>
+              <p className="text-xs text-slate-300 max-w-sm mx-auto leading-relaxed">
+                Access to this school portal has been suspended due to an expired subscription license. Please contact Super Admin Support to renew your license key.
+              </p>
+            </div>
+
+            {/* Contact Support Box */}
+            <div className="bg-slate-800/80 border border-slate-700/80 rounded-2xl p-4 text-left space-y-3">
+              <div className="text-[11px] font-bold text-slate-400 uppercase tracking-wider font-mono">
+                📞 Direct Support & License Renewal
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <a
+                  href="tel:03171818108"
+                  className="flex items-center justify-center gap-2 py-3 px-4 bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs rounded-xl shadow-md transition"
+                >
+                  <span className="text-base">📞</span>
+                  <span>Call: 0317-1818108</span>
+                </a>
+
+                <a
+                  href={`https://wa.me/923171818108?text=${encodeURIComponent(`Hello Super Admin, I need to renew the license for my school "${school.name}" (ID: #${school.id}).`)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center justify-center gap-2 py-3 px-4 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs rounded-xl shadow-md transition"
+                >
+                  <span className="text-base">💬</span>
+                  <span>WhatsApp Support</span>
+                </a>
+              </div>
+            </div>
+
+            <div className="pt-2">
+              <button
+                onClick={() => {
+                  auth?.logout?.();
+                  window.location.href = '/login';
+                }}
+                className="text-xs font-semibold text-slate-400 hover:text-white underline transition"
+              >
+                ← Logout & Switch Account
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </SchoolContext.Provider>
   );
 };
