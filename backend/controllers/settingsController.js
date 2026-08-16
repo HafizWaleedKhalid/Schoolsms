@@ -866,6 +866,137 @@ const exportSchoolBackup = async (req, res) => {
 };
 
 /**
+ * POST /api/v1/settings/schools/:id/restore
+ * Import/Restore JSON Backup Snapshot into a Tenant School
+ */
+const restoreSchoolBackup = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const currentUser = req.user;
+    const backupData = req.body;
+
+    // Security check: non-super_admin users can only restore their own school
+    if (currentUser?.role !== 'super_admin' && parseInt(currentUser?.school_id, 10) !== parseInt(id, 10)) {
+      return res.status(403).json({
+        success: false,
+        message: 'Unauthorized: You can only restore backup snapshots for your own tenant school.'
+      });
+    }
+
+    if (!backupData || !backupData.tenant_school) {
+      return res.status(400).json({
+        success: false,
+        message: 'Invalid backup file: Missing tenant_school configuration object.'
+      });
+    }
+
+    const schoolId = parseInt(id, 10);
+    const ts = backupData.tenant_school;
+    const td = backupData.tenant_data || {};
+
+    // 1. Update school configuration in `schools` table
+    const updateSchoolSQL = `
+      UPDATE schools SET
+        name = COALESCE(?, name),
+        phone = COALESCE(?, phone),
+        email = COALESCE(?, email),
+        address = COALESCE(?, address),
+        primary_color = COALESCE(?, primary_color),
+        secondary_color = COALESCE(?, secondary_color),
+        principal_name = COALESCE(?, principal_name),
+        website = COALESCE(?, website)
+      WHERE id = ?
+    `;
+    await pool.query(updateSchoolSQL, [
+      ts.name || null,
+      ts.phone || null,
+      ts.email || null,
+      ts.address || null,
+      ts.primary_color || null,
+      ts.secondary_color || null,
+      ts.principal_name || null,
+      ts.website || null,
+      schoolId
+    ]);
+
+    // 2. Restore Students array if provided
+    let restoredStudentsCount = 0;
+    if (Array.isArray(td.students) && td.students.length > 0) {
+      for (const st of td.students) {
+        if (!st.student_name && !st.name) continue;
+        const studentName = st.student_name || st.name;
+        const [existing] = await pool.query(
+          'SELECT id FROM students WHERE school_id = ? AND (roll_no = ? OR student_name = ?)',
+          [schoolId, st.roll_no || '', studentName]
+        );
+        if (existing.length === 0) {
+          await pool.query(
+            `INSERT INTO students (school_id, student_name, roll_no, class, father_name, phone, address)
+             VALUES (?, ?, ?, ?, ?, ?, ?)`,
+            [schoolId, studentName, st.roll_no || null, st.class || '10th', st.father_name || null, st.phone || null, st.address || null]
+          ).catch(() => {});
+          restoredStudentsCount++;
+        }
+      }
+    }
+
+    // 3. Restore Staff array if provided
+    let restoredStaffCount = 0;
+    if (Array.isArray(td.staff) && td.staff.length > 0) {
+      for (const stf of td.staff) {
+        if (!stf.name) continue;
+        const [existing] = await pool.query(
+          'SELECT id FROM staff WHERE school_id = ? AND name = ?',
+          [schoolId, stf.name]
+        );
+        if (existing.length === 0) {
+          await pool.query(
+            `INSERT INTO staff (school_id, name, designation, phone, email)
+             VALUES (?, ?, ?, ?, ?)`,
+            [schoolId, stf.name, stf.designation || 'Teacher', stf.phone || null, stf.email || null]
+          ).catch(() => {});
+          restoredStaffCount++;
+        }
+      }
+    }
+
+    // 4. Restore Timetable array if provided
+    let restoredTimetableCount = 0;
+    if (Array.isArray(td.timetable) && td.timetable.length > 0) {
+      for (const tt of td.timetable) {
+        if (!tt.class_name || !tt.subject) continue;
+        const [existing] = await pool.query(
+          'SELECT id FROM timetable WHERE school_id = ? AND class_name = ? AND day = ? AND time_slot = ?',
+          [schoolId, tt.class_name, tt.day || '', tt.time_slot || '']
+        );
+        if (existing.length === 0) {
+          await pool.query(
+            `INSERT INTO timetable (school_id, class_name, subject, teacher_name, day, time_slot, room_no)
+             VALUES (?, ?, ?, ?, ?, ?, ?)`,
+            [schoolId, tt.class_name, tt.subject, tt.teacher_name || null, tt.day || 'Monday', tt.time_slot || '09:00 AM', tt.room_no || '101']
+          ).catch(() => {});
+          restoredTimetableCount++;
+        }
+      }
+    }
+
+    return res.json({
+      success: true,
+      message: `Tenant school #${schoolId} data restored successfully! (${restoredStudentsCount} students, ${restoredStaffCount} staff, ${restoredTimetableCount} timetable entries processed)`,
+      data: {
+        school_id: schoolId,
+        restored_students: restoredStudentsCount,
+        restored_staff: restoredStaffCount,
+        restored_timetable: restoredTimetableCount
+      }
+    });
+  } catch (error) {
+    console.error('Error restoring school backup:', error);
+    return res.status(500).json({ success: false, message: error.message || 'Failed to restore backup snapshot.' });
+  }
+};
+
+/**
  * Get / Update System Integration Configuration
  */
 const CONFIG_FILE = path.join(__dirname, '../config/system_config.json');
@@ -918,6 +1049,7 @@ module.exports = {
   renewSchoolLicense,
   toggleSchoolStatus,
   exportSchoolBackup,
+  restoreSchoolBackup,
   getSystemConfig,
   updateSystemConfig
 };

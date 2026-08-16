@@ -158,6 +158,13 @@ const configureSettingsRoutes = async () => {
       settingsController.exportSchoolBackup
     );
 
+    // POST /api/v1/settings/schools/:id/restore - Import/Restore JSON backup of tenant school (super_admin, principal, admin)
+    router.post(
+      '/schools/:id/restore',
+      checkRole('super_admin', 'principal', 'admin'),
+      settingsController.restoreSchoolBackup
+    );
+
     // GET & PUT /api/v1/settings/system-config - System integration keys (super_admin)
     router.get(
       '/system-config',

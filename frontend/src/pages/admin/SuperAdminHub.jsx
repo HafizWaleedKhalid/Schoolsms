@@ -259,6 +259,38 @@ const SuperAdminHub = () => {
     }
   };
 
+  // Handler: Import / Restore JSON Tenant Backup
+  const handleImportBackup = (schoolId, schoolName) => {
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = '.json';
+    input.onchange = async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async (evt) => {
+        try {
+          const jsonContent = JSON.parse(evt.target.result);
+          const res = await api.post(`/api/v1/settings/schools/${schoolId}/restore`, jsonContent);
+          if (res.data?.success) {
+            setSchoolFeedback({
+              type: 'success',
+              message: res.data.message || `Data snapshot for "${schoolName}" restored successfully!`
+            });
+            fetchSchoolsData();
+          }
+        } catch (err) {
+          setSchoolFeedback({
+            type: 'error',
+            message: err.response?.data?.message || 'Failed to restore backup snapshot. Invalid JSON file format.'
+          });
+        }
+      };
+      reader.readAsText(file);
+    };
+    input.click();
+  };
+
   // Handler: Submit License Renewal Modal
   const handleRenewLicenseSubmit = async (e) => {
     e.preventDefault();
@@ -702,6 +734,13 @@ const SuperAdminHub = () => {
                                 title="Download Data Backup"
                               >
                                 📥 Backup
+                              </button>
+                              <button
+                                onClick={() => handleImportBackup(s.id, s.name)}
+                                className="px-2.5 py-1 bg-purple-50 hover:bg-purple-100 text-purple-900 border border-purple-200 font-extrabold text-[10px] rounded-xl transition"
+                                title="Restore / Import JSON Backup"
+                              >
+                                📤 Restore
                               </button>
                               <button
                                 onClick={() => handleDeleteSchool(s.id, s.name)}

@@ -216,6 +216,38 @@ const SchoolSettings = ({ embedded = false }) => {
     }
   };
 
+  const [restoringBackup, setRestoringBackup] = useState(false);
+
+  const handleUploadRestoreBackup = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = async (evt) => {
+      try {
+        setRestoringBackup(true);
+        setMsg(null);
+        setError(null);
+
+        const jsonContent = JSON.parse(evt.target.result);
+        const schoolId = user?.school_id || 1;
+
+        const res = await api.post(`/api/v1/settings/schools/${schoolId}/restore`, jsonContent);
+        if (res.data?.success) {
+          setMsg(res.data.message || 'School data snapshot restored successfully!');
+          reloadSchoolSettings();
+        }
+      } catch (err) {
+        console.error('Error restoring backup file:', err);
+        setError(err.response?.data?.message || 'Failed to restore backup snapshot. Invalid JSON file format.');
+      } finally {
+        setRestoringBackup(false);
+        e.target.value = '';
+      }
+    };
+    reader.readAsText(file);
+  };
+
   /**
    * Update License (Super Admin only)
    */
@@ -326,26 +358,47 @@ const SchoolSettings = ({ embedded = false }) => {
           </div>
         )}
 
-        {/* Tenant Backup Self-Service Banner */}
+        {error && (
+          <div className="p-4 bg-red-50 border-l-4 border-red-500 text-red-800 rounded-xl text-sm flex items-center justify-between shadow-sm">
+            <span>{error}</span>
+            <button onClick={() => setError(null)} className="font-bold text-red-600">✕</button>
+          </div>
+        )}
+
+        {/* Tenant Backup & Restore Self-Service Banner */}
         <div className="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-2">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div>
               <h3 className="font-bold text-slate-800 text-sm flex items-center gap-2">
                 <span>📥 Tenant Data Backup & Disaster Recovery</span>
               </h3>
               <p className="text-xs text-slate-500 mt-0.5">
-                Export a complete, tenant-isolated JSON snapshot of your school's data records (Students, Staff, User Accounts, Timetable, Fees & Settings).
+                Export or import a complete, tenant-isolated JSON snapshot of your school's data records (Students, Staff, User Accounts, Timetable, Fees & Settings).
               </p>
             </div>
-            <button
-              type="button"
-              onClick={handleDownloadSelfBackup}
-              disabled={downloadingBackup}
-              className="px-5 py-2.5 bg-gradient-to-r from-indigo-600 to-blue-600 hover:brightness-110 text-white font-bold text-xs rounded-xl shadow-sm transition whitespace-nowrap flex items-center gap-2 disabled:opacity-50"
-            >
-              <span className="text-sm">📥</span>
-              <span>{downloadingBackup ? 'Generating Backup...' : 'Download Full School Backup'}</span>
-            </button>
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={handleDownloadSelfBackup}
+                disabled={downloadingBackup || restoringBackup}
+                className="px-4 py-2.5 bg-gradient-to-r from-indigo-600 to-blue-600 hover:brightness-110 text-white font-bold text-xs rounded-xl shadow-sm transition whitespace-nowrap flex items-center gap-1.5 disabled:opacity-50"
+              >
+                <span className="text-sm">📥</span>
+                <span>{downloadingBackup ? 'Downloading...' : 'Export Backup'}</span>
+              </button>
+
+              <label className={`px-4 py-2.5 bg-slate-800 hover:bg-slate-900 text-white font-bold text-xs rounded-xl shadow-sm transition whitespace-nowrap flex items-center gap-1.5 cursor-pointer ${restoringBackup ? 'opacity-50 cursor-not-allowed' : ''}`}>
+                <span className="text-sm">📤</span>
+                <span>{restoringBackup ? 'Restoring...' : 'Restore Backup File'}</span>
+                <input
+                  type="file"
+                  accept=".json"
+                  onChange={handleUploadRestoreBackup}
+                  disabled={restoringBackup || downloadingBackup}
+                  className="hidden"
+                />
+              </label>
+            </div>
           </div>
         </div>
 
