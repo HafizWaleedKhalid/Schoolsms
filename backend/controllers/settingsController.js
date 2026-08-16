@@ -739,6 +739,137 @@ const getAuditLogs = async (req, res) => {
   }
 };
 
+/**
+ * Renew or Extend License for a Tenant School
+ */
+const renewSchoolLicense = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { months, custom_expiry, plan_tier } = req.body;
+
+    let newExpiryStr = custom_expiry;
+
+    if (!newExpiryStr && months) {
+      const [existing] = await pool.query('SELECT license_expiry FROM schools WHERE id = ?', [id]);
+      let currentExpiry = existing[0]?.license_expiry ? new Date(existing[0].license_expiry) : new Date();
+      if (isNaN(currentExpiry.getTime()) || currentExpiry < new Date()) {
+        currentExpiry = new Date();
+      }
+      currentExpiry.setMonth(currentExpiry.getMonth() + (parseInt(months, 10) || 12));
+      newExpiryStr = currentExpiry.toISOString().split('T')[0];
+    }
+
+    const updateSQL = `
+      UPDATE schools 
+      SET license_expiry = ?, is_licensed = 1 ${plan_tier ? ', plan_tier = ?' : ''}
+      WHERE id = ?
+    `;
+
+    const params = plan_tier ? [newExpiryStr, plan_tier, id] : [newExpiryStr, id];
+    await pool.query(updateSQL, params);
+
+    return res.json({
+      success: true,
+      message: `License renewed successfully for School #${id} until ${newExpiryStr}!`,
+      data: { id, license_expiry: newExpiryStr, is_licensed: 1, plan_tier }
+    });
+  } catch (error) {
+    console.error('Error renewing school license:', error);
+    return res.status(500).json({ success: false, message: 'Failed to renew license.' });
+  }
+};
+
+/**
+ * Toggle School License / Access Status (Active vs Suspended)
+ */
+const toggleSchoolStatus = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { is_licensed } = req.body;
+    const newStatus = is_licensed === 1 ? 1 : 0;
+
+    await pool.query('UPDATE schools SET is_licensed = ? WHERE id = ?', [newStatus, id]);
+
+    return res.json({
+      success: true,
+      message: `School #${id} access status updated to ${newStatus === 1 ? 'ACTIVE 🟢' : 'SUSPENDED 🔴'}`,
+      data: { id, is_licensed: newStatus }
+    });
+  } catch (error) {
+    console.error('Error toggling school status:', error);
+    return res.status(500).json({ success: false, message: 'Failed to update school status.' });
+  }
+};
+
+/**
+ * Export JSON Backup Snapshot of Tenant School Data
+ */
+const exportSchoolBackup = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const [[schoolRow]] = await pool.query('SELECT * FROM schools WHERE id = ?', [id]);
+    if (!schoolRow) {
+      return res.status(404).json({ success: false, message: 'School not found.' });
+    }
+
+    const [[{ student_count }]] = await pool.query('SELECT COUNT(*) as student_count FROM students WHERE school_id = ?', [id]).catch(() => [[{ student_count: 0 }]]);
+    const [[{ staff_count }]] = await pool.query('SELECT COUNT(*) as staff_count FROM users WHERE school_id = ? AND role IN ("teacher", "accountant", "staff")', [id]).catch(() => [[{ staff_count: 0 }]]);
+    const [[{ user_count }]] = await pool.query('SELECT COUNT(*) as user_count FROM users WHERE school_id = ?', [id]).catch(() => [[{ user_count: 0 }]]);
+
+    const backupSnapshot = {
+      backup_timestamp: new Date().toISOString(),
+      generator: 'MarkazSchool Pro Super Admin HQ',
+      tenant_school: schoolRow,
+      statistics: {
+        total_students: student_count,
+        total_staff: staff_count,
+        total_users: user_count
+      }
+    };
+
+    return res.json({ success: true, data: backupSnapshot });
+  } catch (error) {
+    console.error('Error exporting school backup:', error);
+    return res.status(500).json({ success: false, message: 'Failed to export backup.' });
+  }
+};
+
+/**
+ * Get / Update System Integration Configuration
+ */
+const CONFIG_FILE = path.join(__dirname, '../config/system_config.json');
+
+const getSystemConfig = async (req, res) => {
+  try {
+    let configData = {
+      smsGatewayKey: 'TWILIO_SECRET_LAN_88921',
+      paymentKey: 'STRIPE_LIVE_KEY_PK_99182',
+      uploadStoragePath: 'c:\\Projects\\school-ms\\backend\\uploads\\',
+      localIp: '192.168.1.100:5000'
+    };
+    if (fs.existsSync(CONFIG_FILE)) {
+      const raw = fs.readFileSync(CONFIG_FILE, 'utf-8');
+      configData = JSON.parse(raw);
+    }
+    return res.json({ success: true, data: configData });
+  } catch (error) {
+    console.error('Error reading system config:', error);
+    return res.status(500).json({ success: false, message: 'Failed to read system config.' });
+  }
+};
+
+const updateSystemConfig = async (req, res) => {
+  try {
+    const configData = req.body;
+    fs.mkdirSync(path.dirname(CONFIG_FILE), { recursive: true });
+    fs.writeFileSync(CONFIG_FILE, JSON.stringify(configData, null, 2), 'utf-8');
+    return res.json({ success: true, message: 'System integration keys and storage configuration saved successfully!', data: configData });
+  } catch (error) {
+    console.error('Error saving system config:', error);
+    return res.status(500).json({ success: false, message: 'Failed to save system config.' });
+  }
+};
+
 module.exports = {
   getSchoolSettings,
   updateSchoolSettings,
@@ -752,5 +883,10 @@ module.exports = {
   deleteSchool,
   createSchool,
   provisionSchool,
-  getAuditLogs
+  getAuditLogs,
+  renewSchoolLicense,
+  toggleSchoolStatus,
+  exportSchoolBackup,
+  getSystemConfig,
+  updateSystemConfig
 };

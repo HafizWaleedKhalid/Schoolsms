@@ -137,6 +137,39 @@ const configureSettingsRoutes = async () => {
       settingsController.getAuditLogs
     );
 
+    // PUT /api/v1/settings/schools/:id/renew - Renew school license (super_admin)
+    router.put(
+      '/schools/:id/renew',
+      checkRole('super_admin'),
+      settingsController.renewSchoolLicense
+    );
+
+    // PUT /api/v1/settings/schools/:id/status - Toggle school access status (super_admin)
+    router.put(
+      '/schools/:id/status',
+      checkRole('super_admin'),
+      settingsController.toggleSchoolStatus
+    );
+
+    // GET /api/v1/settings/schools/:id/backup - Export JSON backup of tenant school (super_admin)
+    router.get(
+      '/schools/:id/backup',
+      checkRole('super_admin'),
+      settingsController.exportSchoolBackup
+    );
+
+    // GET & PUT /api/v1/settings/system-config - System integration keys (super_admin)
+    router.get(
+      '/system-config',
+      checkRole('super_admin'),
+      settingsController.getSystemConfig
+    );
+    router.put(
+      '/system-config',
+      checkRole('super_admin'),
+      settingsController.updateSystemConfig
+    );
+
   } catch (error) {
     console.error('Error configuring settings routes:', error.message);
   }

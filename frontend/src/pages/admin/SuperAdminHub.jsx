@@ -56,6 +56,13 @@ const SuperAdminHub = () => {
   });
   const [createdCredentials, setCreatedCredentials] = useState(null);
 
+  // Renewal Modal State
+  const [renewModalSchool, setRenewModalSchool] = useState(null);
+  const [renewMonths, setRenewMonths] = useState(12);
+  const [renewPlanTier, setRenewPlanTier] = useState('pro');
+  const [renewCustomDate, setRenewCustomDate] = useState('');
+  const [renewSubmitting, setRenewSubmitting] = useState(false);
+
   // System Integrations & Audit Logs Tab
   const [auditLogs, setAuditLogs] = useState([]);
   const [auditLoading, setAuditLoading] = useState(false);
@@ -140,12 +147,100 @@ const SuperAdminHub = () => {
     }
   };
 
+  // Fetch System Integration Config for Tab 5
+  const fetchSystemConfig = async () => {
+    try {
+      const res = await api.get('/api/v1/settings/system-config');
+      if (res.data?.data) {
+        setSystemConfig(res.data.data);
+      }
+    } catch (err) {
+      console.error('Error fetching system config:', err);
+    }
+  };
+
+  // Save Persistent System Config
+  const handleSaveSystemConfig = async () => {
+    try {
+      const res = await api.put('/api/v1/settings/system-config', systemConfig);
+      setConfigSavedMsg(res.data?.message || '✅ Integration settings saved!');
+    } catch (err) {
+      console.error('Error saving system config:', err);
+    }
+  };
+
   useEffect(() => {
     fetchSchoolsData();
     if (activeTab === 'system') {
       fetchAuditLogsData();
+      fetchSystemConfig();
     }
   }, [activeTab]);
+
+  // Handler: Toggle School Active vs Suspended Access Status
+  const handleToggleSchoolStatus = async (schoolId, currentLicensedStatus) => {
+    const newStatus = currentLicensedStatus === 1 ? 0 : 1;
+    try {
+      await api.put(`/api/v1/settings/schools/${schoolId}/status`, { is_licensed: newStatus });
+      setSchools((prev) =>
+        prev.map((s) => (s.id === schoolId ? { ...s, is_licensed: newStatus } : s))
+      );
+      setSchoolFeedback({
+        type: 'success',
+        message: `School #${schoolId} access status updated to ${newStatus === 1 ? 'ACTIVE 🟢' : 'SUSPENDED 🔴'}`
+      });
+    } catch (err) {
+      setSchoolFeedback({ type: 'error', message: 'Failed to update school access status.' });
+    }
+  };
+
+  // Handler: Export JSON Tenant Backup
+  const handleExportBackup = async (schoolId, schoolName) => {
+    try {
+      const res = await api.get(`/api/v1/settings/schools/${schoolId}/backup`);
+      if (res.data?.success) {
+        const jsonStr = JSON.stringify(res.data.data, null, 2);
+        const blob = new Blob([jsonStr], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `backup-school-${schoolId}-${Date.now()}.json`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+        setSchoolFeedback({ type: 'success', message: `Downloaded JSON backup snapshot for "${schoolName}"!` });
+      }
+    } catch (err) {
+      console.error('Error exporting backup:', err);
+      setSchoolFeedback({ type: 'error', message: 'Failed to export backup.' });
+    }
+  };
+
+  // Handler: Submit License Renewal Modal
+  const handleRenewLicenseSubmit = async (e) => {
+    e.preventDefault();
+    if (!renewModalSchool) return;
+    setRenewSubmitting(true);
+    try {
+      const payload = {
+        months: renewMonths,
+        custom_expiry: renewCustomDate || null,
+        plan_tier: renewPlanTier
+      };
+      const res = await api.put(`/api/v1/settings/schools/${renewModalSchool.id}/renew`, payload);
+      if (res.data?.success) {
+        setSchoolFeedback({ type: 'success', message: res.data.message });
+        setRenewModalSchool(null);
+        fetchSchoolsData();
+      }
+    } catch (err) {
+      console.error('Error renewing license:', err);
+      setSchoolFeedback({ type: 'error', message: 'Failed to renew school license.' });
+    } finally {
+      setRenewSubmitting(false);
+    }
+  };
 
   // Handler: Feature Toggle Update
   const handleFeatureToggle = async (schoolId, featureKey, currentValue) => {
@@ -468,7 +563,7 @@ const SuperAdminHub = () => {
                   <thead className="bg-slate-900 text-amber-400 font-bold uppercase tracking-wider">
                     <tr>
                       <th className="p-4">School Details</th>
-                      <th className="p-4">Plan Tier</th>
+                      <th className="p-4">Plan & Access Status</th>
                       <th className="p-4">License Key & Expiration</th>
                       <th className="p-4">Module Toggles</th>
                       <th className="p-4">Actions</th>
@@ -496,12 +591,23 @@ const SuperAdminHub = () => {
                             <div className="text-[11px] text-slate-500">{s.email || 'No email registered'}</div>
                           </td>
 
-                          <td className="p-4">
-                            <span className={`px-2.5 py-1 rounded-xl text-[10px] font-black uppercase ${
-                              s.plan_tier === 'enterprise' ? 'bg-purple-100 text-purple-800 border border-purple-200' : s.plan_tier === 'pro' ? 'bg-blue-100 text-blue-800 border border-blue-200' : 'bg-slate-100 text-slate-700 border border-slate-200'
-                            }`}>
-                              {s.plan_tier || 'basic'}
-                            </span>
+                          <td className="p-4 space-y-2">
+                            <div className="flex items-center space-x-2">
+                              <span className={`px-2.5 py-1 rounded-xl text-[10px] font-black uppercase ${
+                                s.plan_tier === 'enterprise' ? 'bg-purple-100 text-purple-800 border border-purple-200' : s.plan_tier === 'pro' ? 'bg-blue-100 text-blue-800 border border-blue-200' : 'bg-slate-100 text-slate-700 border border-slate-200'
+                              }`}>
+                                {s.plan_tier || 'basic'}
+                              </span>
+                            </div>
+                            <button
+                              onClick={() => handleToggleSchoolStatus(s.id, s.is_licensed)}
+                              className={`px-2.5 py-1 rounded-xl text-[10px] font-extrabold flex items-center space-x-1 border transition ${
+                                s.is_licensed !== 0 ? 'bg-emerald-50 text-emerald-800 border-emerald-300 hover:bg-emerald-100' : 'bg-rose-50 text-rose-800 border-rose-300 hover:bg-rose-100'
+                              }`}
+                              title="Click to Toggle Tenant Suspension"
+                            >
+                              <span>{s.is_licensed !== 0 ? '🟢 Active Access' : '🔴 Suspended'}</span>
+                            </button>
                           </td>
 
                           <td className="p-4 space-y-1">
@@ -535,12 +641,34 @@ const SuperAdminHub = () => {
                           </td>
 
                           <td className="p-4">
-                            <button
-                              onClick={() => handleDeleteSchool(s.id, s.name)}
-                              className="px-3 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-extrabold text-[11px] rounded-xl transition"
-                            >
-                              Delete
-                            </button>
+                            <div className="flex items-center space-x-1.5">
+                              <button
+                                onClick={() => {
+                                  setRenewModalSchool(s);
+                                  setRenewPlanTier(s.plan_tier || 'pro');
+                                  setRenewMonths(12);
+                                  setRenewCustomDate('');
+                                }}
+                                className="px-2.5 py-1 bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 font-extrabold text-[10px] rounded-xl transition"
+                                title="Renew / Extend License"
+                              >
+                                🔑 Renew
+                              </button>
+                              <button
+                                onClick={() => handleExportBackup(s.id, s.name)}
+                                className="px-2.5 py-1 bg-blue-50 hover:bg-blue-100 text-blue-900 border border-blue-200 font-extrabold text-[10px] rounded-xl transition"
+                                title="Download Data Backup"
+                              >
+                                📥 Backup
+                              </button>
+                              <button
+                                onClick={() => handleDeleteSchool(s.id, s.name)}
+                                className="px-2.5 py-1 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-extrabold text-[10px] rounded-xl transition"
+                                title="Delete Tenant School"
+                              >
+                                🗑️ Delete
+                              </button>
+                            </div>
                           </td>
                         </tr>
                       ))
@@ -633,7 +761,7 @@ const SuperAdminHub = () => {
               <div className="flex justify-end">
                 <button
                   type="button"
-                  onClick={() => setConfigSavedMsg('✅ Integration keys and storage configuration saved!')}
+                  onClick={handleSaveSystemConfig}
                   className="px-5 py-2.5 bg-slate-900 hover:bg-slate-800 text-amber-400 font-extrabold text-xs rounded-xl shadow-md transition"
                 >
                   Save Integration Settings
@@ -961,6 +1089,95 @@ const SuperAdminHub = () => {
             >
               Done & Close
             </button>
+
+          </div>
+        </div>
+      )}
+
+      {/* ========================================================================= */}
+      {/* 1-CLICK LICENSE RENEWAL MODAL */}
+      {/* ========================================================================= */}
+      {renewModalSchool && (
+        <div className="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-3xl p-6 sm:p-8 max-w-md w-full shadow-2xl border border-amber-200 space-y-6">
+            
+            <div className="flex items-center justify-between border-b border-amber-100 pb-4">
+              <div>
+                <span className="px-2.5 py-0.5 bg-amber-100 text-amber-900 text-[10px] font-black rounded-full uppercase tracking-widest border border-amber-300">
+                  License Extension
+                </span>
+                <h3 className="text-lg font-black text-slate-900 mt-1">Renew License 🔑</h3>
+                <p className="text-xs text-slate-500">{renewModalSchool.name} (ID #{renewModalSchool.id})</p>
+              </div>
+              <button
+                onClick={() => setRenewModalSchool(null)}
+                className="w-8 h-8 rounded-full bg-slate-100 text-slate-500 hover:text-slate-900 flex items-center justify-center font-bold text-sm"
+              >
+                ✕
+              </button>
+            </div>
+
+            <form onSubmit={handleRenewLicenseSubmit} className="space-y-4">
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1">Plan Tier</label>
+                <select
+                  value={renewPlanTier}
+                  onChange={(e) => setRenewPlanTier(e.target.value)}
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500"
+                >
+                  <option value="basic">Basic Plan ($49/mo)</option>
+                  <option value="pro">Pro Plan ($99/mo)</option>
+                  <option value="enterprise">Enterprise Plan ($199/mo)</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1">Quick Extension Duration</label>
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => { setRenewMonths(12); setRenewCustomDate(''); }}
+                    className={`py-2 px-3 rounded-xl text-xs font-extrabold border transition ${renewMonths === 12 && !renewCustomDate ? 'bg-amber-500 text-white border-amber-600' : 'bg-slate-50 text-slate-700 border-slate-200'}`}
+                  >
+                    +12 Months (1 Year)
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => { setRenewMonths(6); setRenewCustomDate(''); }}
+                    className={`py-2 px-3 rounded-xl text-xs font-extrabold border transition ${renewMonths === 6 && !renewCustomDate ? 'bg-amber-500 text-white border-amber-600' : 'bg-slate-50 text-slate-700 border-slate-200'}`}
+                  >
+                    +6 Months
+                  </button>
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1">Or Set Exact Expiration Date</label>
+                <input
+                  type="date"
+                  value={renewCustomDate}
+                  onChange={(e) => setRenewCustomDate(e.target.value)}
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500"
+                />
+              </div>
+
+              <div className="flex items-center space-x-3 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setRenewModalSchool(null)}
+                  className="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl transition"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={renewSubmitting}
+                  className="flex-1 py-2.5 bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold text-xs rounded-xl shadow-md transition"
+                >
+                  {renewSubmitting ? 'Extending...' : 'Confirm Renewal ✨'}
+                </button>
+              </div>
+            </form>
 
           </div>
         </div>
