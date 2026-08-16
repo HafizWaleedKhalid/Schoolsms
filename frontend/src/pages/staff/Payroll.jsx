@@ -234,16 +234,16 @@ const Payroll = () => {
                         <span className="block text-[11px] text-slate-400 font-normal">{p.designation}</span>
                       </td>
                       <td className="py-4 px-4 text-right font-mono text-slate-700">
-                        ${parseFloat(p.basic_salary).toFixed(2)}
+                        Rs. {parseFloat(p.basic_salary).toLocaleString(undefined, { minimumFractionDigits: 0 })}
                       </td>
                       <td className="py-4 px-4 text-right font-mono text-emerald-600 font-semibold">
-                        +${parseFloat(p.allowances).toFixed(2)}
+                        +Rs. {parseFloat(p.allowances).toLocaleString(undefined, { minimumFractionDigits: 0 })}
                       </td>
                       <td className="py-4 px-4 text-right font-mono text-red-600 font-semibold">
-                        -${parseFloat(p.deductions).toFixed(2)}
+                        -Rs. {parseFloat(p.deductions).toLocaleString(undefined, { minimumFractionDigits: 0 })}
                       </td>
                       <td className="py-4 px-4 text-right font-mono font-extrabold text-slate-900">
-                        ${parseFloat(p.net_salary).toFixed(2)}
+                        Rs. {parseFloat(p.net_salary).toLocaleString(undefined, { minimumFractionDigits: 0 })}
                       </td>
                       <td className="py-4 px-4 text-center">
                         <span className={`px-2.5 py-1 rounded-full text-[11px] font-bold capitalize ${
@@ -303,7 +303,7 @@ const Payroll = () => {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 uppercase mb-1">Basic Salary ($)</label>
+                  <label className="block text-xs font-semibold text-slate-700 uppercase mb-1">Basic Salary (Rs.)</label>
                   <input
                     type="number"
                     step="0.01"
@@ -316,7 +316,7 @@ const Payroll = () => {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 uppercase mb-1">Allowances ($)</label>
+                  <label className="block text-xs font-semibold text-slate-700 uppercase mb-1">Allowances (Rs.)</label>
                   <input
                     type="number"
                     step="0.01"
@@ -330,7 +330,7 @@ const Payroll = () => {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 uppercase mb-1">Deductions ($)</label>
+                  <label className="block text-xs font-semibold text-slate-700 uppercase mb-1">Deductions (Rs.)</label>
                   <input
                     type="number"
                     step="0.01"

@@ -171,32 +171,32 @@ const SalarySlip = () => {
             <thead>
               <tr className="bg-slate-800 text-white uppercase font-bold text-[11px]">
                 <th className="py-3 px-4">Earnings / Description</th>
-                <th className="py-3 px-4 text-right">Amount ($)</th>
+                <th className="py-3 px-4 text-right">Amount (Rs.)</th>
                 <th className="py-3 px-4">Deductions / Description</th>
-                <th className="py-3 px-4 text-right">Amount ($)</th>
+                <th className="py-3 px-4 text-right">Amount (Rs.)</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-200 font-medium text-slate-800">
               <tr>
                 <td className="py-3 px-4 font-semibold">Basic Salary</td>
-                <td className="py-3 px-4 text-right font-mono font-bold">${parseFloat(payroll.basic_salary).toFixed(2)}</td>
+                <td className="py-3 px-4 text-right font-mono font-bold">Rs. {parseFloat(payroll.basic_salary).toLocaleString(undefined, { minimumFractionDigits: 0 })}</td>
                 <td className="py-3 px-4 text-slate-600">Tax & Provident Deductions</td>
-                <td className="py-3 px-4 text-right font-mono text-red-600 font-semibold">-${parseFloat(payroll.deductions).toFixed(2)}</td>
+                <td className="py-3 px-4 text-right font-mono text-red-600 font-semibold">-Rs. {parseFloat(payroll.deductions).toLocaleString(undefined, { minimumFractionDigits: 0 })}</td>
               </tr>
               <tr>
                 <td className="py-3 px-4 font-semibold">Medical & Transport Allowances</td>
-                <td className="py-3 px-4 text-right font-mono text-emerald-600 font-semibold">+${parseFloat(payroll.allowances).toFixed(2)}</td>
+                <td className="py-3 px-4 text-right font-mono text-emerald-600 font-semibold">+Rs. {parseFloat(payroll.allowances).toLocaleString(undefined, { minimumFractionDigits: 0 })}</td>
                 <td className="py-3 px-4 text-slate-400">-</td>
-                <td className="py-3 px-4 text-right font-mono text-slate-400">$0.00</td>
+                <td className="py-3 px-4 text-right font-mono text-slate-400">Rs. 0</td>
               </tr>
               <tr className="bg-slate-50 font-bold">
                 <td className="py-3 px-4 text-slate-900">Total Gross Earnings</td>
                 <td className="py-3 px-4 text-right font-mono text-slate-900">
-                  ${(parseFloat(payroll.basic_salary) + parseFloat(payroll.allowances)).toFixed(2)}
+                  Rs. {(parseFloat(payroll.basic_salary) + parseFloat(payroll.allowances)).toLocaleString(undefined, { minimumFractionDigits: 0 })}
                 </td>
                 <td className="py-3 px-4 text-slate-900">Total Deductions</td>
                 <td className="py-3 px-4 text-right font-mono text-red-600">
-                  -${parseFloat(payroll.deductions).toFixed(2)}
+                  -Rs. {parseFloat(payroll.deductions).toLocaleString(undefined, { minimumFractionDigits: 0 })}
                 </td>
               </tr>
             </tbody>
@@ -211,7 +211,7 @@ const SalarySlip = () => {
           </div>
           <div className="text-right">
             <span className="font-mono text-2xl md:text-3xl font-black text-emerald-400">
-              ${parseFloat(payroll.net_salary).toFixed(2)}
+              Rs. {parseFloat(payroll.net_salary).toLocaleString(undefined, { minimumFractionDigits: 0 })}
             </span>
           </div>
         </div>

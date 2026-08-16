@@ -235,7 +235,7 @@ const StaffDetail = () => {
             <h3 className="font-bold text-slate-900 text-sm border-b pb-2">Salary & Qualifications</h3>
             <div className="flex justify-between">
               <span className="text-slate-500">Basic Monthly Salary:</span>
-              <span className="font-mono font-extrabold text-emerald-700 text-sm">${parseFloat(staff.salary || 0).toLocaleString()}</span>
+              <span className="font-mono font-extrabold text-emerald-700 text-sm">Rs. {parseFloat(staff.salary || 0).toLocaleString()}</span>
             </div>
             <div className="flex justify-between">
               <span className="text-slate-500">Qualification:</span>

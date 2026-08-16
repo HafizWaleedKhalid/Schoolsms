@@ -38,7 +38,7 @@ const ReportsDashboard = () => {
     const data = [
       ['Total Active Students', summary.total_students],
       ['Total Employed Staff', summary.total_staff],
-      ['Fee Collected This Month', `$${summary.fee_collected_month.toFixed(2)}`],
+      ['Fee Collected This Month', `Rs. ${summary.fee_collected_month.toLocaleString()}`],
       ['Today Attendance Rate', `${summary.today_attendance_percentage}%`]
     ];
     exportToPDF('Executive Summary Report', headers, data, school?.name);
@@ -168,7 +168,7 @@ const ReportsDashboard = () => {
           </div>
           <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
             <span className="text-slate-400 text-xs font-bold uppercase block mb-1">Fees Collected (Month)</span>
-            <span className="text-2xl font-black text-emerald-600">${loading ? '...' : parseFloat(summary?.fee_collected_month || 0).toFixed(2)}</span>
+            <span className="text-2xl font-black text-emerald-600">Rs. {loading ? '...' : parseFloat(summary?.fee_collected_month || 0).toLocaleString(undefined, { minimumFractionDigits: 0 })}</span>
           </div>
           <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
             <span className="text-slate-400 text-xs font-bold uppercase block mb-1">Today Attendance</span>

@@ -131,7 +131,7 @@ const AccountantDashboard = () => {
             </div>
             <p className="text-sm font-medium text-slate-500">Total Fees Collected</p>
             <h3 className="text-2xl sm:text-3xl font-extrabold text-slate-800 mt-1">
-              {loading ? '...' : `$${Number(totalCollected).toLocaleString(undefined, { minimumFractionDigits: 2 })}`}
+              {loading ? '...' : `Rs. ${Number(totalCollected).toLocaleString(undefined, { minimumFractionDigits: 0 })}`}
             </h3>
           </div>
 
@@ -144,7 +144,7 @@ const AccountantDashboard = () => {
             </div>
             <p className="text-sm font-medium text-slate-500">Pending Balance Dues</p>
             <h3 className="text-2xl sm:text-3xl font-extrabold text-red-600 mt-1">
-              {loading ? '...' : `$${Number(pendingBalance).toLocaleString(undefined, { minimumFractionDigits: 2 })}`}
+              {loading ? '...' : `Rs. ${Number(pendingBalance).toLocaleString(undefined, { minimumFractionDigits: 0 })}`}
             </h3>
           </div>
 
@@ -217,7 +217,7 @@ const AccountantDashboard = () => {
                   <th className="py-3 px-4">Receipt #</th>
                   <th className="py-3 px-4">Student</th>
                   <th className="py-3 px-4">Class</th>
-                  <th className="py-3 px-4 text-right">Amount ($)</th>
+                  <th className="py-3 px-4 text-right">Amount (Rs.)</th>
                   <th className="py-3 px-4 text-right">Date</th>
                 </tr>
               </thead>
@@ -241,7 +241,7 @@ const AccountantDashboard = () => {
                         {tx.class_name || `Class ${tx.class_id || 10}`}
                       </td>
                       <td className="py-3 px-4 text-right font-mono font-bold text-emerald-600">
-                        +${Number(tx.amount_paid || tx.amount || 0).toFixed(2)}
+                        +Rs. {Number(tx.amount_paid || tx.amount || 0).toLocaleString(undefined, { minimumFractionDigits: 0 })}
                       </td>
                       <td className="py-3 px-4 text-right font-mono text-slate-500">
                         {tx.payment_date ? new Date(tx.payment_date).toLocaleDateString() : new Date().toLocaleDateString()}

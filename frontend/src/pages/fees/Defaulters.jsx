@@ -214,7 +214,7 @@ const Defaulters = () => {
                   <th className="px-6 py-3.5">Student Name</th>
                   <th className="px-6 py-3.5">Class</th>
                   <th className="px-6 py-3.5">Father / Contact Phone</th>
-                  <th className="px-6 py-3.5 text-right">Amount Due ($)</th>
+                  <th className="px-6 py-3.5 text-right">Amount Due (Rs.)</th>
                   <th className="px-6 py-3.5 text-right">Last Payment</th>
                   <th className="px-6 py-3.5 text-right">Action</th>
                 </tr>
@@ -255,7 +255,7 @@ const Defaulters = () => {
                         <div className="text-slate-400 font-mono">{item.phone}</div>
                       </td>
                       <td className="px-6 py-4 text-right font-mono font-extrabold text-red-600">
-                        ${parseFloat(item.balance_amount).toFixed(2)}
+                        Rs. {parseFloat(item.balance_amount).toLocaleString(undefined, { minimumFractionDigits: 0 })}
                       </td>
                       <td className="px-6 py-4 text-right text-xs text-slate-500">
                         {item.last_payment_date ? new Date(item.last_payment_date).toLocaleDateString() : 'Never Paid'}

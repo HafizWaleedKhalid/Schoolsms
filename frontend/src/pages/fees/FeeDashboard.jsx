@@ -112,7 +112,7 @@ const FeeDashboard = () => {
             </div>
             <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">Collected This Month</p>
             <h3 className="text-3xl font-extrabold text-emerald-600 mt-1">
-              {loading ? '...' : `$${(stats?.collected_this_month || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}`}
+              {loading ? '...' : `Rs. ${(stats?.collected_this_month || 0).toLocaleString(undefined, { minimumFractionDigits: 0 })}`}
             </h3>
           </div>
 
@@ -128,7 +128,7 @@ const FeeDashboard = () => {
             </div>
             <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">Pending This Month</p>
             <h3 className="text-3xl font-extrabold text-red-600 mt-1">
-              {loading ? '...' : `$${(stats?.pending_this_month || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}`}
+              {loading ? '...' : `Rs. ${(stats?.pending_this_month || 0).toLocaleString(undefined, { minimumFractionDigits: 0 })}`}
             </h3>
           </div>
 
@@ -227,7 +227,7 @@ const FeeDashboard = () => {
                         {new Date(item.payment_date).toLocaleDateString()}
                       </td>
                       <td className="px-6 py-4 text-right font-mono font-extrabold text-emerald-600">
-                        ${parseFloat(item.paid_amount).toFixed(2)}
+                        Rs. {parseFloat(item.paid_amount).toLocaleString(undefined, { minimumFractionDigits: 0 })}
                       </td>
                       <td className="px-6 py-4 text-center">
                         <button

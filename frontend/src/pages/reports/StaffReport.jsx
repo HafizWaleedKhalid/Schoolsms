@@ -40,11 +40,11 @@ const StaffReportPage = () => {
     if (!data || !data.by_department) return;
 
     const title = 'Staff Allocation & HR Payroll Report';
-    const headers = ['Department', 'Staff Count', 'Monthly Payroll Outlay ($)'];
+    const headers = ['Department', 'Staff Count', 'Monthly Payroll Outlay (Rs.)'];
     const rows = data.by_department.map((d) => [
       d.department || 'General',
       d.staff_count || 0,
-      `$${parseFloat(d.department_payroll || 0).toFixed(2)}`
+      `Rs. ${parseFloat(d.department_payroll || 0).toLocaleString()}`
     ]);
 
     exportToPDF(title, headers, rows, school?.name);
@@ -102,7 +102,7 @@ const StaffReportPage = () => {
           </div>
           <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
             <span className="text-slate-400 text-xs font-bold uppercase block mb-1">Total Monthly Payroll</span>
-            <span className="text-2xl font-black text-indigo-600">${loading ? '...' : parseFloat(summary.total_payroll || 0).toFixed(2)}</span>
+            <span className="text-2xl font-black text-indigo-600">Rs. {loading ? '...' : parseFloat(summary.total_payroll || 0).toLocaleString(undefined, { minimumFractionDigits: 0 })}</span>
           </div>
         </div>
 
@@ -119,7 +119,7 @@ const StaffReportPage = () => {
                 <tr className="bg-slate-50 border-b border-slate-200 text-slate-500 font-semibold uppercase">
                   <th className="py-3.5 px-6">Department</th>
                   <th className="py-3.5 px-6 text-center">Staff Count</th>
-                  <th className="py-3.5 px-6 text-right">Monthly Payroll ($)</th>
+                  <th className="py-3.5 px-6 text-right">Monthly Payroll (Rs.)</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 text-slate-800 font-medium">
@@ -136,7 +136,7 @@ const StaffReportPage = () => {
                     <tr key={idx} className="hover:bg-slate-50/80 transition">
                       <td className="py-3.5 px-6 font-bold text-slate-900 text-sm capitalize">{d.department || 'General'}</td>
                       <td className="py-3.5 px-6 text-center font-bold text-slate-900">{d.staff_count}</td>
-                      <td className="py-3.5 px-6 text-right font-mono font-bold text-indigo-600">${parseFloat(d.department_payroll || 0).toFixed(2)}</td>
+                      <td className="py-3.5 px-6 text-right font-mono font-bold text-indigo-600">Rs. {parseFloat(d.department_payroll || 0).toLocaleString(undefined, { minimumFractionDigits: 0 })}</td>
                     </tr>
                   ))
                 )}

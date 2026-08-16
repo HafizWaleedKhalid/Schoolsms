@@ -268,14 +268,14 @@ const FeeCollection = () => {
                       <tr className="border-b border-slate-200 text-slate-500 uppercase font-semibold">
                         <th className="py-2.5 px-3">Category</th>
                         <th className="py-2.5 px-3">Frequency</th>
-                        <th className="py-2.5 px-3 text-right">Amount ($)</th>
+                        <th className="py-2.5 px-3 text-right">Amount (Rs.)</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100 text-slate-700 font-medium">
                       {feeStructures.length === 0 ? (
                         <tr>
                           <td colSpan="3" className="py-4 text-center text-slate-400">
-                            Standard Tuition Fee Rate ($500.00)
+                            Standard Tuition Fee Rate (Rs. 5,000)
                           </td>
                         </tr>
                       ) : (
@@ -283,7 +283,7 @@ const FeeCollection = () => {
                           <tr key={fs.id}>
                             <td className="py-2.5 px-3 font-semibold text-slate-900">{fs.category_name || 'Tuition Fee'}</td>
                             <td className="py-2.5 px-3 capitalize">{fs.frequency}</td>
-                            <td className="py-2.5 px-3 text-right font-mono font-bold">${parseFloat(fs.amount).toFixed(2)}</td>
+                            <td className="py-2.5 px-3 text-right font-mono font-bold">Rs. {parseFloat(fs.amount).toLocaleString(undefined, { minimumFractionDigits: 0 })}</td>
                           </tr>
                         ))
                       )}
@@ -294,19 +294,19 @@ const FeeCollection = () => {
                 <div className="pt-4 border-t border-slate-100 space-y-2 text-xs">
                   <div className="flex justify-between text-slate-600">
                     <span>Gross Fee Total:</span>
-                    <span className="font-mono font-bold text-slate-800">${grossTotal.toFixed(2)}</span>
+                    <span className="font-mono font-bold text-slate-800">Rs. {grossTotal.toLocaleString(undefined, { minimumFractionDigits: 0 })}</span>
                   </div>
                   <div className="flex justify-between text-emerald-700">
                     <span>Discount / Concession (-):</span>
-                    <span className="font-mono font-bold">-${discount.toFixed(2)}</span>
+                    <span className="font-mono font-bold">-Rs. {discount.toLocaleString(undefined, { minimumFractionDigits: 0 })}</span>
                   </div>
                   <div className="flex justify-between text-amber-700">
                     <span>Late Fine (+):</span>
-                    <span className="font-mono font-bold">+${fine.toFixed(2)}</span>
+                    <span className="font-mono font-bold">+Rs. {fine.toLocaleString(undefined, { minimumFractionDigits: 0 })}</span>
                   </div>
                   <div className="flex justify-between text-base font-extrabold text-slate-900 border-t pt-2">
                     <span>Net Amount Due:</span>
-                    <span className="font-mono text-primary">${netTotal.toFixed(2)}</span>
+                    <span className="font-mono text-primary">Rs. {netTotal.toLocaleString(undefined, { minimumFractionDigits: 0 })}</span>
                   </div>
                 </div>
               </div>
@@ -348,7 +348,7 @@ const FeeCollection = () => {
               {/* Discount & Fine */}
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[11px] font-semibold text-slate-700 uppercase mb-1">Discount ($)</label>
+                  <label className="block text-[11px] font-semibold text-slate-700 uppercase mb-1">Discount (Rs.)</label>
                   <input
                     type="number"
                     min="0"
@@ -362,7 +362,7 @@ const FeeCollection = () => {
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-semibold text-slate-700 uppercase mb-1">Fine ($)</label>
+                  <label className="block text-[11px] font-semibold text-slate-700 uppercase mb-1">Fine (Rs.)</label>
                   <input
                     type="number"
                     min="0"
@@ -381,7 +381,7 @@ const FeeCollection = () => {
               <div>
                 <div className="flex justify-between items-center mb-1">
                   <label className="block text-xs font-bold text-slate-800 uppercase tracking-wider">
-                    Paid Amount ($) <span className="text-red-500">*</span>
+                    Paid Amount (Rs.) <span className="text-red-500">*</span>
                   </label>
                   {paidAmount !== '' && parseFloat(paidAmount) < 0 && (
                     <span className="text-[11px] font-semibold text-red-600">Cannot be negative</span>
@@ -408,7 +408,7 @@ const FeeCollection = () => {
               <div className="p-3 bg-slate-50 rounded-xl text-xs flex justify-between font-semibold">
                 <span className="text-slate-500">Remaining Balance:</span>
                 <span className={`font-mono font-bold ${balance > 0 ? 'text-red-600' : 'text-emerald-600'}`}>
-                  ${balance.toFixed(2)}
+                  Rs. {balance.toLocaleString(undefined, { minimumFractionDigits: 0 })}
                 </span>
               </div>
 

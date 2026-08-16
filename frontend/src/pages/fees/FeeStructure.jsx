@@ -283,7 +283,7 @@ const FeeStructure = () => {
                   <th className="px-6 py-4">Class</th>
                   <th className="px-6 py-4">Fee Category</th>
                   <th className="px-6 py-4">Frequency</th>
-                  <th className="px-6 py-4 text-right">Amount ($)</th>
+                  <th className="px-6 py-4 text-right">Amount (Rs.)</th>
                   <th className="px-6 py-4 text-right">Actions</th>
                 </tr>
               </thead>
@@ -319,7 +319,7 @@ const FeeStructure = () => {
                         {item.frequency || 'Monthly'}
                       </td>
                       <td className="px-6 py-4 text-right font-mono font-bold text-primary">
-                        ${parseFloat(item.amount).toFixed(2)}
+                        Rs. {parseFloat(item.amount).toLocaleString(undefined, { minimumFractionDigits: 0 })}
                       </td>
                       <td className="px-6 py-4 text-right flex items-center justify-end gap-2">
                         <button
@@ -429,7 +429,7 @@ const FeeStructure = () => {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 uppercase mb-2">Amount ($) <span className="text-red-500">*</span></label>
+                <label className="block text-xs font-semibold text-slate-700 uppercase mb-2">Amount (Rs.) <span className="text-red-500">*</span></label>
                 <input
                   type="number"
                   step="0.01"
@@ -501,7 +501,7 @@ const FeeStructure = () => {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 uppercase mb-2">Amount ($) <span className="text-red-500">*</span></label>
+                <label className="block text-xs font-semibold text-slate-700 uppercase mb-2">Amount (Rs.) <span className="text-red-500">*</span></label>
                 <input
                   type="number"
                   step="0.01"
