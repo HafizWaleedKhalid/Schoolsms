@@ -397,7 +397,8 @@ const getAllSchools = async (req, res) => {
     const [rows] = await pool.query(`
       SELECT 
         id, name, vendor_name, email, phone, is_active,
-        plan_tier, feature_ai_insights, feature_ai_test_gen,
+        plan_tier, license_key, license_expiry, is_licensed,
+        feature_ai_insights, feature_ai_test_gen,
         feature_id_cards, feature_timetable, created_at
       FROM schools
       ORDER BY id ASC
