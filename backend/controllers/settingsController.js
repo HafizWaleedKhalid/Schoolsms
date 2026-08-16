@@ -578,6 +578,9 @@ const createSchool = async (req, res) => {
       success: false,
       message: error.sqlMessage || error.message || 'Failed to create client school.'
     });
+  }
+};
+
 /**
  * Single-Step Atomic School + Principal Account Provisioning
  */
