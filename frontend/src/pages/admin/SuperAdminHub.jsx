@@ -437,9 +437,9 @@ const SuperAdminHub = () => {
                   <span className="text-xl">💰</span>
                 </div>
                 <div className="text-3xl font-black text-indigo-600">
-                  ${stats.loading ? '...' : stats.estimatedMRR}
+                  Rs. {stats.loading ? '...' : stats.estimatedMRR.toLocaleString()}
                 </div>
-                <p className="text-[11px] text-indigo-600 font-semibold">Monthly Recurring Revenue</p>
+                <p className="text-[11px] text-indigo-600 font-semibold">Monthly Recurring Revenue (PKR)</p>
               </div>
             </div>
 
@@ -505,11 +505,13 @@ const SuperAdminHub = () => {
                             {s.plan_tier || 'basic'}
                           </span>
                         </td>
-                        <td className="p-3 font-mono text-[11px] text-slate-600">{s.license_key || 'N/A'}</td>
-                        <td className="p-3 font-medium text-slate-600">{s.license_expiry ? new Date(s.license_expiry).toLocaleDateString() : 'N/A'}</td>
+                        <td className="p-3 font-mono text-[11px] text-slate-800 font-semibold">{s.license_key || 'MSPRO-FREE'}</td>
+                        <td className="p-3 font-medium text-slate-600">{s.license_expiry ? new Date(s.license_expiry).toLocaleDateString() : 'Lifetime / Unset'}</td>
                         <td className="p-3">
-                          <span className="px-2 py-0.5 bg-emerald-100 text-emerald-800 text-[10px] font-bold rounded-full">
-                            Active
+                          <span className={`px-2 py-0.5 text-[10px] font-bold rounded-full ${
+                            s.is_licensed !== 0 ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'
+                          }`}>
+                            {s.is_licensed !== 0 ? '🟢 Active' : '🔴 Suspended'}
                           </span>
                         </td>
                       </tr>
@@ -922,9 +924,9 @@ const SuperAdminHub = () => {
                       onChange={(e) => setProvisionFormData({ ...provisionFormData, plan_tier: e.target.value })}
                       className="w-full bg-purple-50/40 border border-purple-200 rounded-xl px-3.5 py-2.5 text-xs font-bold text-purple-900 focus:outline-none focus:ring-2 focus:ring-purple-600 cursor-pointer"
                     >
-                      <option value="basic">Basic Plan ($49/mo - Core ERP)</option>
-                      <option value="pro">Pro Plan ($99/mo - + ID Cards & Timetable)</option>
-                      <option value="enterprise">Enterprise AI Plan ($199/mo - + Groq AI)</option>
+                      <option value="basic">Basic Plan (Rs. 4,900/mo - Core ERP)</option>
+                      <option value="pro">Pro Plan (Rs. 9,900/mo - + ID Cards & Timetable)</option>
+                      <option value="enterprise">Enterprise AI Plan (Rs. 19,900/mo - + Groq AI)</option>
                     </select>
                   </div>
 
@@ -1125,9 +1127,9 @@ const SuperAdminHub = () => {
                   onChange={(e) => setRenewPlanTier(e.target.value)}
                   className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500"
                 >
-                  <option value="basic">Basic Plan ($49/mo)</option>
-                  <option value="pro">Pro Plan ($99/mo)</option>
-                  <option value="enterprise">Enterprise Plan ($199/mo)</option>
+                  <option value="basic">Basic Plan (Rs. 4,900/mo)</option>
+                  <option value="pro">Pro Plan (Rs. 9,900/mo)</option>
+                  <option value="enterprise">Enterprise Plan (Rs. 19,900/mo)</option>
                 </select>
               </div>
 
