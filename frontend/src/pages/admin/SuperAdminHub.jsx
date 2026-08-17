@@ -1003,9 +1003,9 @@ const SuperAdminHub = () => {
                       onChange={(e) => setProvisionFormData({ ...provisionFormData, plan_tier: e.target.value })}
                       className="w-full bg-purple-50/40 border border-purple-200 rounded-xl px-3.5 py-2.5 text-xs font-bold text-purple-900 focus:outline-none focus:ring-2 focus:ring-purple-600 cursor-pointer"
                     >
-                      <option value="basic">Basic Plan (Rs. 4,900/mo - Core ERP)</option>
-                      <option value="pro">Pro Plan (Rs. 9,900/mo - + ID Cards & Timetable)</option>
-                      <option value="enterprise">Enterprise AI Plan (Rs. 19,900/mo - + Groq AI)</option>
+                      <option value="basic">Basic Plan (Core ERP)</option>
+                      <option value="pro">Pro Plan (+ ID Cards & Timetable)</option>
+                      <option value="enterprise">Enterprise AI Plan (+ Groq AI)</option>
                     </select>
                   </div>
 
@@ -1206,9 +1206,9 @@ const SuperAdminHub = () => {
                   onChange={(e) => setRenewPlanTier(e.target.value)}
                   className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500"
                 >
-                  <option value="basic">Basic Plan (Rs. 4,900/mo)</option>
-                  <option value="pro">Pro Plan (Rs. 9,900/mo)</option>
-                  <option value="enterprise">Enterprise Plan (Rs. 19,900/mo)</option>
+                  <option value="basic">Basic Plan</option>
+                  <option value="pro">Pro Plan</option>
+                  <option value="enterprise">Enterprise AI Plan</option>
                 </select>
               </div>
 
