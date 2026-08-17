@@ -65,6 +65,17 @@ const PrincipalDashboard = () => {
   const isAiTestGenUnlocked = isSuperAdmin || school?.feature_ai_test_gen !== 0;
   const isTimetableUnlocked = isSuperAdmin || school?.feature_timetable !== 0;
 
+  // Calculate License Expiry Countdown
+  const calculateDaysRemaining = () => {
+    if (!school?.license_expiry) return null;
+    const expiry = new Date(school.license_expiry).getTime();
+    const today = new Date().getTime();
+    const diffTime = expiry - today;
+    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+    return diffDays > 0 ? diffDays : 0;
+  };
+  const daysRemaining = calculateDaysRemaining();
+
   return (
     <DashboardLayout>
       {/* Sub-Header */}
@@ -125,7 +136,7 @@ const PrincipalDashboard = () => {
         </div>
       </div>
 
-      {/* Hero Card */}
+      {/* Hero Card with License Expiry Countdown */}
       <div className="bg-purple-gradient rounded-3xl p-6 sm:p-8 text-white shadow-xl">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
@@ -139,8 +150,28 @@ const PrincipalDashboard = () => {
               Overseeing academic performance, staff attendance, and school operations.
             </p>
           </div>
-          <div className="text-right bg-white/10 px-4 py-2 rounded-2xl border border-white/10 text-xs font-bold text-purple-100">
-            School Health: <span className="text-emerald-400 font-extrabold">98.4% Excellent</span>
+          <div className="flex flex-col sm:items-end space-y-2">
+            <div className="text-right bg-white/10 px-4 py-1.5 rounded-2xl border border-white/10 text-xs font-bold text-purple-100">
+              School Health: <span className="text-emerald-400 font-extrabold">98.4% Excellent</span>
+            </div>
+
+            {/* License Expiry Countdown Badge */}
+            {school?.license_expiry ? (
+              <div className="text-right bg-white/15 px-3.5 py-1.5 rounded-xl border border-white/20 text-xs font-bold flex items-center justify-end space-x-1.5 shadow-sm">
+                <span>⏳</span>
+                <span>
+                  License Expiry:{' '}
+                  <span className={daysRemaining !== null && daysRemaining < 30 ? 'text-rose-300 font-extrabold' : 'text-amber-300 font-extrabold'}>
+                    {daysRemaining !== null ? `${daysRemaining} Days Remaining` : 'Lifetime'}
+                  </span>
+                </span>
+              </div>
+            ) : (
+              <div className="text-right bg-white/15 px-3.5 py-1.5 rounded-xl border border-white/20 text-xs font-bold flex items-center justify-end space-x-1.5 shadow-sm">
+                <span>🔑</span>
+                <span>License: <span className="text-emerald-300 font-extrabold">Lifetime Access</span></span>
+              </div>
+            )}
           </div>
         </div>
       </div>
