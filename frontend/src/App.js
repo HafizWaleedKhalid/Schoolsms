@@ -54,6 +54,7 @@ import AITestGenerator from './pages/aitests/AITestGenerator';
 import SavedTests from './pages/aitests/SavedTests';
 import BrandingSettings from './pages/branding/BrandingSettings';
 import SuperAdminHub from './pages/admin/SuperAdminHub';
+import UserManagement from './pages/settings/UserManagement';
 import Unauthorized from './pages/Unauthorized';
 
 function AppHeader({ onInstallClick }) {
@@ -407,6 +408,14 @@ function App() {
             element={
               <ProtectedRoute allowedRoles={['super_admin', 'admin', 'principal']}>
                 <SchoolSettings />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/settings/users"
+            element={
+              <ProtectedRoute allowedRoles={['super_admin', 'admin', 'principal']}>
+                <UserManagement />
               </ProtectedRoute>
             }
           />
