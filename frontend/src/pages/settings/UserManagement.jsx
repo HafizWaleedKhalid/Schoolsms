@@ -37,7 +37,7 @@ const UserManagement = ({ embedded = false }) => {
     email: '',
     password: '',
     confirmPassword: '',
-    role: 'principal',
+    role: currentUser?.role === 'super_admin' ? 'principal' : 'admin',
     school_id: '',
     is_active: true,
     student_id: ''
@@ -57,6 +57,8 @@ const UserManagement = ({ embedded = false }) => {
           }
         })
         .catch(console.error);
+    } else if (currentUser) {
+      setFormData((prev) => ({ ...prev, role: 'admin' }));
     }
   }, [currentUser]);
 

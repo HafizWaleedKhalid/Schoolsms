@@ -8,11 +8,8 @@ const pool = require('../config/db');
  */
 const canManageUserRole = (currentUserRole, targetUserRole) => {
   if (currentUserRole === 'super_admin') return true;
-  if (currentUserRole === 'principal') {
+  if (currentUserRole === 'principal' || currentUserRole === 'admin') {
     return targetUserRole !== 'super_admin' && targetUserRole !== 'principal';
-  }
-  if (currentUserRole === 'admin') {
-    return targetUserRole !== 'super_admin' && targetUserRole !== 'principal' && targetUserRole !== 'admin';
   }
   return false;
 };
