@@ -52,8 +52,13 @@ const AccountantDashboard = () => {
   };
 
   const accountantName = user?.name || user?.email || 'Accountant';
-  const totalCollected = feeStats?.total_collected || feeStats?.collectedThisMonth || 24500.00;
-  const pendingBalance = feeStats?.total_pending || feeStats?.pendingAmount || 8200.00;
+  const totalCollected = feeStats?.total_collected !== undefined && feeStats?.total_collected !== null
+    ? feeStats.total_collected
+    : (feeStats?.collectedThisMonth || 0);
+
+  const pendingBalance = feeStats?.total_pending !== undefined && feeStats?.total_pending !== null
+    ? feeStats.total_pending
+    : (feeStats?.pendingAmount || 0);
 
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col">
@@ -160,7 +165,7 @@ const AccountantDashboard = () => {
             </div>
             <p className="text-sm font-medium text-slate-500">Defaulters Count</p>
             <h3 className="text-2xl sm:text-3xl font-extrabold text-slate-800 mt-1">
-              {loading ? '...' : defaultersCount} Students
+              {loading ? '...' : `${defaultersCount ?? 0} Students`}
             </h3>
           </div>
 

@@ -58,7 +58,9 @@ const PrincipalDashboard = () => {
   }, []);
 
   const principalName = user?.name || 'Principal';
-  const attendanceRate = attendanceStats?.attendance_percentage || 94.5;
+  const attendanceRate = attendanceStats?.attendance_percentage !== undefined && attendanceStats?.attendance_percentage !== null
+    ? attendanceStats.attendance_percentage
+    : 0;
 
   const isSuperAdmin = user?.role === 'super_admin';
   const isAiInsightsUnlocked = isSuperAdmin || (school?.feature_ai_insights !== 0 && school?.feature_ai_agent !== 0);
