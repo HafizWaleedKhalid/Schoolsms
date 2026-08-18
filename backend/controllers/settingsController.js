@@ -641,6 +641,12 @@ const provisionSchool = async (req, res) => {
     expiryDate.setMonth(expiryDate.getMonth() + months);
     const expiryDateStr = expiryDate.toISOString().split('T')[0];
 
+    // Enforce feature flag rules based on plan_tier
+    const aiInsights = plan_tier === 'enterprise' ? 1 : (req.body.feature_ai_insights ? 1 : 0);
+    const aiTestGen = plan_tier === 'basic' ? 0 : (feature_ai_test_gen ? 1 : 0);
+    const idCards = plan_tier === 'basic' ? 0 : (feature_id_cards ? 1 : 0);
+    const timetable = plan_tier === 'basic' ? 0 : (feature_timetable ? 1 : 0);
+
     // 1. Insert Tenant School
     const insertSchoolSQL = `
       INSERT INTO schools 
@@ -658,10 +664,10 @@ const provisionSchool = async (req, res) => {
       plan_tier,
       licenseKey,
       expiryDateStr,
-      plan_tier === 'enterprise' ? 1 : 0,
-      feature_ai_test_gen ? 1 : 0,
-      feature_id_cards ? 1 : 0,
-      feature_timetable ? 1 : 0,
+      aiInsights,
+      aiTestGen,
+      idCards,
+      timetable,
       normalizedEmail,
       normalizedEmail
     ]);
