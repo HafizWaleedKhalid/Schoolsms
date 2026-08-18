@@ -55,6 +55,53 @@ const SuperAdminHub = () => {
     principal_password: ''
   });
   const [createdCredentials, setCreatedCredentials] = useState(null);
+  const [copiedSuccess, setCopiedSuccess] = useState(false);
+
+  // Robust Clipboard Copy Handler with Fallback for HTTP / Mobile / LAN IPs
+  const handleCopyCredentials = () => {
+    if (!createdCredentials) return;
+    const text = `MARKAZSCHOOL PRO - OFFICIAL TENANT ONBOARDING CREDENTIALS\n` +
+      `===================================================\n` +
+      `School Name: ${createdCredentials.school_name}\n` +
+      `Tenant ID: School #${createdCredentials.school_id}\n` +
+      `License Key: ${createdCredentials.license_key}\n` +
+      `Plan Tier: ${createdCredentials.plan_tier ? createdCredentials.plan_tier.toUpperCase() : 'STANDARD'}\n` +
+      `---------------------------------------------------\n` +
+      `PRIMARY PRINCIPAL LOGIN CREDENTIALS:\n` +
+      `Email: ${createdCredentials.principal_email}\n` +
+      `Temporary Password: ${createdCredentials.temporary_password}\n` +
+      `===================================================\n` +
+      `Generated Date: ${new Date().toLocaleDateString()}\n`;
+
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(() => {
+        setCopiedSuccess(true);
+        setTimeout(() => setCopiedSuccess(false), 3000);
+      }).catch(() => fallbackCopyText(text));
+    } else {
+      fallbackCopyText(text);
+    }
+  };
+
+  const fallbackCopyText = (text) => {
+    try {
+      const textArea = document.createElement('textarea');
+      textArea.value = text;
+      textArea.style.position = 'fixed';
+      textArea.style.left = '-999999px';
+      textArea.style.top = '-999999px';
+      document.body.appendChild(textArea);
+      textArea.focus();
+      textArea.select();
+      document.execCommand('copy');
+      document.body.removeChild(textArea);
+      setCopiedSuccess(true);
+      setTimeout(() => setCopiedSuccess(false), 3000);
+    } catch (err) {
+      console.error('Fallback copy failed', err);
+      alert(text);
+    }
+  };
 
   // Renewal Modal State
   const [renewModalSchool, setRenewModalSchool] = useState(null);
@@ -1102,7 +1149,56 @@ const SuperAdminHub = () => {
       {/* ========================================================================= */}
       {createdCredentials && (
         <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl p-6 sm:p-8 max-w-lg w-full shadow-2xl border border-emerald-200 space-y-6 animate-fadeIn">
+          {/* Print Style Injector to eliminate top space gap and hide background/buttons */}
+          <style>{`
+            @media print {
+              body * {
+                visibility: hidden !important;
+              }
+              .print-credential-area, .print-credential-area * {
+                visibility: visible !important;
+              }
+              .print-credential-area {
+                position: absolute !important;
+                left: 0 !important;
+                top: 0 !important;
+                width: 100% !important;
+                margin: 0 !important;
+                padding: 24px !important;
+                background: #ffffff !important;
+                color: #0f172a !important;
+                box-shadow: none !important;
+                border: 2px solid #0f172a !important;
+                border-radius: 16px !important;
+              }
+              .print-credential-area .bg-slate-900 {
+                background: #f8fafc !important;
+                color: #0f172a !important;
+                border: 1px solid #cbd5e1 !important;
+              }
+              .print-credential-area .text-white {
+                color: #0f172a !important;
+              }
+              .print-credential-area .text-amber-400,
+              .print-credential-area .text-amber-300 {
+                color: #b45309 !important;
+              }
+              .print-credential-area .text-emerald-400 {
+                color: #047857 !important;
+              }
+              .print-credential-area .text-purple-300 {
+                color: #6b21a8 !important;
+              }
+              .print-credential-area .text-blue-300 {
+                color: #1d4ed8 !important;
+              }
+              .no-print {
+                display: none !important;
+              }
+            }
+          `}</style>
+
+          <div className="print-credential-area bg-white rounded-3xl p-6 sm:p-8 max-w-lg w-full shadow-2xl border border-emerald-200 space-y-6 animate-fadeIn">
             
             <div className="text-center space-y-2">
               <div className="w-12 h-12 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-2xl mx-auto font-black shadow-inner">
@@ -1140,33 +1236,47 @@ const SuperAdminHub = () => {
               </div>
             </div>
 
-            {/* Action Buttons */}
-            <div className="flex flex-col sm:flex-row items-center gap-3">
+            {/* Action Buttons (Hidden on Print) */}
+            <div className="flex flex-col sm:flex-row items-center gap-3 no-print">
               <button
                 type="button"
-                onClick={() => {
-                  const text = `SCHOOL CREDENTIAL SUMMARY\n\nSchool: ${createdCredentials.school_name} (#${createdCredentials.school_id})\nLicense Key: ${createdCredentials.license_key}\nPlan Tier: ${createdCredentials.plan_tier.toUpperCase()}\n\nPRINCIPAL LOGIN:\nEmail: ${createdCredentials.principal_email}\nPassword: ${createdCredentials.temporary_password}`;
-                  navigator.clipboard.writeText(text);
-                  alert('📋 Credentials copied to clipboard!');
-                }}
-                className="w-full sm:flex-1 py-3 bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold text-xs rounded-xl shadow-md transition text-center"
+                onClick={handleCopyCredentials}
+                className={`w-full sm:flex-1 py-3 text-xs font-extrabold rounded-xl shadow-md transition text-center flex items-center justify-center gap-1.5 ${
+                  copiedSuccess
+                    ? 'bg-emerald-600 text-white'
+                    : 'bg-amber-500 hover:bg-amber-600 text-slate-950'
+                }`}
               >
-                📋 Copy All Credentials
+                {copiedSuccess ? (
+                  <>
+                    <span>✓</span>
+                    <span>Credentials Copied!</span>
+                  </>
+                ) : (
+                  <>
+                    <span>📋</span>
+                    <span>Copy All Credentials</span>
+                  </>
+                )}
               </button>
 
               <button
                 type="button"
                 onClick={() => window.print()}
-                className="w-full sm:flex-1 py-3 bg-slate-100 hover:bg-slate-200 text-slate-800 font-extrabold text-xs rounded-xl transition text-center"
+                className="w-full sm:flex-1 py-3 bg-slate-100 hover:bg-slate-200 text-slate-800 font-extrabold text-xs rounded-xl transition text-center flex items-center justify-center gap-1.5"
               >
-                🖨️ Print Summary
+                <span>🖨️</span>
+                <span>Print Summary</span>
               </button>
             </div>
 
             <button
               type="button"
-              onClick={() => setCreatedCredentials(null)}
-              className="w-full py-2 text-xs font-bold text-slate-400 hover:text-slate-600 transition"
+              onClick={() => {
+                setCreatedCredentials(null);
+                setCopiedSuccess(false);
+              }}
+              className="w-full py-2 text-xs font-bold text-slate-400 hover:text-slate-600 transition no-print"
             >
               Done & Close
             </button>
