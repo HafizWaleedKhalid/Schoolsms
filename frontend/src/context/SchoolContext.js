@@ -12,8 +12,7 @@ const SchoolContext = createContext();
 export const getFullImageUrl = (path) => {
   if (!path) return null;
   if (path.startsWith('http://') || path.startsWith('https://')) return path;
-  const hostname = (typeof window !== 'undefined' && window.location.hostname) || 'localhost';
-  const baseUrl = process.env.REACT_APP_API_URL || `http://${hostname}:5000`;
+  const baseUrl = process.env.REACT_APP_API_URL || 'https://school.grovvia.site/api';
   const cleanBase = baseUrl.replace(/\/$/, '');
   const cleanPath = path.startsWith('/') ? path : `/${path}`;
   return `${cleanBase}${cleanPath}`;
