@@ -10,7 +10,7 @@ const getBaseURL = () => {
   if (hostname === 'localhost' || hostname === '127.0.0.1') {
     return 'http://localhost:5000';
   }
-  return 'https://school.grovvia.site/api';
+  return 'https://school.grovvia.site';
 };
 
 export const getImageUrl = (path) => {
