@@ -1,0 +1,2 @@
+# Schoolsms
+school information system
