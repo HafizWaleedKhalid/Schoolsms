@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api from '../../utils/axios';
+import PageHeader from '../../components/PageHeader';
 
 const AdmissionList = () => {
   const [admissions, setAdmissions] = useState([]);
@@ -135,27 +136,27 @@ const AdmissionList = () => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 p-4 sm:p-6 lg:p-8">
-      <div className="max-w-7xl mx-auto space-y-6">
-        
-        {/* Header Section */}
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
-          <div>
-            <h1 className="text-2xl font-bold text-slate-800">Admissions Management</h1>
-            <p className="text-slate-500 text-sm mt-0.5">
-              Review and manage new student enrollment applications.
-            </p>
-          </div>
+    <div className="min-h-screen bg-slate-50 flex flex-col">
+      {/* Page Navigation Header */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 w-full">
+        <PageHeader
+          title="Admissions Management"
+          subtitle="Review and manage new student enrollment applications"
+          breadcrumbs={[{ label: 'Admissions' }]}
+        >
           <button
             onClick={() => navigate('/admissions/new')}
-            className="inline-flex items-center justify-center gap-2 bg-primary hover:bg-blue-600 text-white font-medium px-5 py-2.5 rounded-xl transition duration-200 shadow-md text-sm shrink-0"
+            className="inline-flex items-center justify-center gap-1.5 bg-primary hover:bg-blue-600 text-white font-medium px-4 py-2 rounded-xl transition duration-200 shadow-sm text-xs shrink-0"
           >
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 4v16m8-8H4" />
             </svg>
-            New Admission
+            <span>New Admission</span>
           </button>
-        </div>
+        </PageHeader>
+      </div>
+
+      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pb-6 space-y-6">
 
         {/* Error Alert */}
         {error && (
@@ -360,6 +361,7 @@ const AdmissionList = () => {
           </div>
         </div>
       )}
+      </main>
     </div>
   );
 };

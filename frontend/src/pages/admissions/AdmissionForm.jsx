@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api from '../../utils/axios';
+import PageHeader from '../../components/PageHeader';
 
 const AdmissionForm = () => {
   const navigate = useNavigate();
@@ -77,24 +78,18 @@ const AdmissionForm = () => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 p-4 sm:p-6 lg:p-8">
-      <div className="max-w-4xl mx-auto space-y-6">
-        
-        {/* Header */}
-        <div className="flex items-center justify-between bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
-          <div>
-            <h1 className="text-2xl font-bold text-slate-800">New Student Admission</h1>
-            <p className="text-slate-500 text-sm mt-0.5">
-              Fill out student, parent, and academic information to register a new applicant.
-            </p>
-          </div>
-          <button
-            onClick={() => navigate('/admissions')}
-            className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium rounded-xl text-sm transition"
-          >
-            Cancel & Back
-          </button>
-        </div>
+    <div className="min-h-screen bg-slate-50 flex flex-col">
+      {/* Page Navigation Header */}
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 w-full">
+        <PageHeader
+          title="New Student Admission"
+          subtitle="Fill out student, parent, and academic information to register a new applicant"
+          breadcrumbs={[{ label: 'Admissions', path: '/admissions' }, { label: 'New Admission' }]}
+          backUrl="/admissions"
+        />
+      </div>
+
+      <main className="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 lg:px-8 pb-6 space-y-6">
 
         {/* Feedback Messages */}
         {error && (
@@ -345,7 +340,7 @@ const AdmissionForm = () => {
 
         </form>
 
-      </div>
+      </main>
     </div>
   );
 };
