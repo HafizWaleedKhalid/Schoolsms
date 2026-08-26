@@ -1,16 +1,78 @@
 // File: frontend/src/pages/branding/BrandingSettings.jsx
 
-import React, { useState, useEffect } from 'react';
-import api from '../../utils/axios';
+import React, { useState, useEffect, useRef } from 'react';
+import api, { getImageUrl } from '../../utils/axios';
 import DashboardLayout from '../../components/DashboardLayout';
 import { useSchool } from '../../context/SchoolContext';
 
 const BrandingSettings = ({ embedded = false }) => {
-  const { reloadSchoolSettings } = useSchool();
+  const { school, reloadSchoolSettings } = useSchool();
   const [activeTab, setActiveTab] = useState('colors');
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [uploading, setUploading] = useState(false);
   const [feedback, setFeedback] = useState({ type: '', message: '' });
+
+  const logoInputRef = useRef(null);
+  const stampInputRef = useRef(null);
+  const sigInputRef = useRef(null);
+
+  const handleUploadLogo = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      setUploading(true);
+      const fd = new FormData();
+      fd.append('logo', file);
+      const res = await api.post('/api/v1/settings/logo', fd);
+      if (res.data?.success) {
+        setFeedback({ type: 'success', message: 'School logo uploaded successfully!' });
+        if (reloadSchoolSettings) reloadSchoolSettings();
+      }
+    } catch (err) {
+      setFeedback({ type: 'error', message: err.response?.data?.message || 'Failed to upload logo.' });
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  const handleUploadStamp = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      setUploading(true);
+      const fd = new FormData();
+      fd.append('stamp', file);
+      const res = await api.post('/api/v1/settings/stamp', fd);
+      if (res.data?.success) {
+        setFeedback({ type: 'success', message: 'School stamp uploaded successfully!' });
+        if (reloadSchoolSettings) reloadSchoolSettings();
+      }
+    } catch (err) {
+      setFeedback({ type: 'error', message: err.response?.data?.message || 'Failed to upload stamp.' });
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  const handleUploadSignature = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      setUploading(true);
+      const fd = new FormData();
+      fd.append('signature', file);
+      const res = await api.post('/api/v1/settings/signature', fd);
+      if (res.data?.success) {
+        setFeedback({ type: 'success', message: 'Principal signature uploaded successfully!' });
+        if (reloadSchoolSettings) reloadSchoolSettings();
+      }
+    } catch (err) {
+      setFeedback({ type: 'error', message: err.response?.data?.message || 'Failed to upload signature.' });
+    } finally {
+      setUploading(false);
+    }
+  };
 
   // State: Color Tokens & Theme
   const [colors, setColors] = useState({
@@ -348,36 +410,96 @@ const BrandingSettings = ({ embedded = false }) => {
         {/* TAB 2: Logo & Media */}
         {activeTab === 'media' && (
           <div className="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-6">
-            <h3 className="text-base font-extrabold text-slate-900 border-b pb-3">🖼️ Logos, Favicon & Media Assets</h3>
+            <h3 className="text-base font-extrabold text-slate-900 border-b pb-3">🖼️ Logos, Stamp & Signature Media Assets</h3>
             
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
               {/* Logo Upload Box */}
-              <div className="border border-slate-200 p-5 rounded-2xl text-center space-y-3 bg-slate-50">
-                <div className="text-3xl">🏫</div>
-                <h4 className="font-bold text-xs text-slate-900">School Main Logo</h4>
-                <p className="text-[11px] text-slate-500">Displayed in Navbar, Reports & Certificates (SVG, PNG, JPG)</p>
-                <button onClick={() => alert('Logo upload dialog')} className="px-4 py-2 bg-purple-600 text-white text-xs font-bold rounded-xl shadow-xs">
-                  Upload Logo File
+              <div className="border border-slate-200 p-5 rounded-2xl text-center space-y-3 bg-slate-50 flex flex-col items-center justify-between">
+                <div className="w-16 h-16 rounded-xl border border-slate-200 bg-white p-1 flex items-center justify-center overflow-hidden">
+                  {school?.logo ? (
+                    <img src={getImageUrl(school.logo)} alt="School Logo" className="max-h-full max-w-full object-contain" />
+                  ) : (
+                    <span className="text-2xl">🏫</span>
+                  )}
+                </div>
+                <div>
+                  <h4 className="font-bold text-xs text-slate-900">School Main Logo</h4>
+                  <p className="text-[11px] text-slate-500 mt-0.5">Displayed in Navbar, Reports & Cards (SVG, PNG, JPG)</p>
+                </div>
+                <input
+                  type="file"
+                  ref={logoInputRef}
+                  onChange={handleUploadLogo}
+                  accept="image/*"
+                  className="hidden"
+                />
+                <button
+                  type="button"
+                  disabled={uploading}
+                  onClick={() => logoInputRef.current?.click()}
+                  className="px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold rounded-xl shadow-xs transition disabled:opacity-50"
+                >
+                  {uploading ? 'Uploading...' : 'Upload Logo File'}
                 </button>
               </div>
 
-              {/* Favicon Upload Box */}
-              <div className="border border-slate-200 p-5 rounded-2xl text-center space-y-3 bg-slate-50">
-                <div className="text-3xl">🔖</div>
-                <h4 className="font-bold text-xs text-slate-900">Browser Favicon Icon</h4>
-                <p className="text-[11px] text-slate-500">Appears in browser tabs (32x32 .ico or .png format)</p>
-                <button onClick={() => alert('Favicon upload dialog')} className="px-4 py-2 bg-purple-600 text-white text-xs font-bold rounded-xl shadow-xs">
-                  Upload Favicon
+              {/* Official Stamp Upload Box */}
+              <div className="border border-slate-200 p-5 rounded-2xl text-center space-y-3 bg-slate-50 flex flex-col items-center justify-between">
+                <div className="w-16 h-16 rounded-xl border border-slate-200 bg-white p-1 flex items-center justify-center overflow-hidden">
+                  {school?.stamp ? (
+                    <img src={getImageUrl(school.stamp)} alt="Official Stamp" className="max-h-full max-w-full object-contain" />
+                  ) : (
+                    <span className="text-2xl">🔖</span>
+                  )}
+                </div>
+                <div>
+                  <h4 className="font-bold text-xs text-slate-900">Official School Stamp</h4>
+                  <p className="text-[11px] text-slate-500 mt-0.5">Printed on Fee Receipts & Official Documents</p>
+                </div>
+                <input
+                  type="file"
+                  ref={stampInputRef}
+                  onChange={handleUploadStamp}
+                  accept="image/*"
+                  className="hidden"
+                />
+                <button
+                  type="button"
+                  disabled={uploading}
+                  onClick={() => stampInputRef.current?.click()}
+                  className="px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold rounded-xl shadow-xs transition disabled:opacity-50"
+                >
+                  {uploading ? 'Uploading...' : 'Upload Stamp File'}
                 </button>
               </div>
 
-              {/* Login Background Box */}
-              <div className="border border-slate-200 p-5 rounded-2xl text-center space-y-3 bg-slate-50">
-                <div className="text-3xl">🖼️</div>
-                <h4 className="font-bold text-xs text-slate-900">Login Page Background</h4>
-                <p className="text-[11px] text-slate-500">High resolution campus or custom background photo</p>
-                <button onClick={() => alert('Background upload dialog')} className="px-4 py-2 bg-purple-600 text-white text-xs font-bold rounded-xl shadow-xs">
-                  Upload Background
+              {/* Principal Signature Box */}
+              <div className="border border-slate-200 p-5 rounded-2xl text-center space-y-3 bg-slate-50 flex flex-col items-center justify-between">
+                <div className="w-16 h-16 rounded-xl border border-slate-200 bg-white p-1 flex items-center justify-center overflow-hidden">
+                  {school?.principal_signature ? (
+                    <img src={getImageUrl(school.principal_signature)} alt="Principal Signature" className="max-h-full max-w-full object-contain" />
+                  ) : (
+                    <span className="text-2xl">✍️</span>
+                  )}
+                </div>
+                <div>
+                  <h4 className="font-bold text-xs text-slate-900">Principal Signature</h4>
+                  <p className="text-[11px] text-slate-500 mt-0.5">Appears on Result Cards & Certificates</p>
+                </div>
+                <input
+                  type="file"
+                  ref={sigInputRef}
+                  onChange={handleUploadSignature}
+                  accept="image/*"
+                  className="hidden"
+                />
+                <button
+                  type="button"
+                  disabled={uploading}
+                  onClick={() => sigInputRef.current?.click()}
+                  className="px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold rounded-xl shadow-xs transition disabled:opacity-50"
+                >
+                  {uploading ? 'Uploading...' : 'Upload Signature'}
                 </button>
               </div>
             </div>

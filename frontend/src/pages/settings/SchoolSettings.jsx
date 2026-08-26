@@ -4,7 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useSchool } from '../../context/SchoolContext';
 import { useAuth } from '../../context/AuthContext';
-import api from '../../utils/axios';
+import api, { getImageUrl } from '../../utils/axios';
 
 const SchoolSettings = ({ embedded = false }) => {
   const { school, reloadSchoolSettings } = useSchool();
@@ -535,7 +535,7 @@ const SchoolSettings = ({ embedded = false }) => {
                 {logoFile || school.logo ? (
                   <div className="w-20 h-20 mx-auto border rounded-xl overflow-hidden p-1 bg-slate-50 flex items-center justify-center">
                     <img
-                      src={logoFile ? URL.createObjectURL(logoFile) : school.logo}
+                      src={logoFile ? URL.createObjectURL(logoFile) : getImageUrl(school.logo)}
                       alt="Logo"
                       className="max-h-full max-w-full object-contain"
                     />
@@ -559,7 +559,7 @@ const SchoolSettings = ({ embedded = false }) => {
                 {stampFile || school.stamp ? (
                   <div className="w-20 h-20 mx-auto border rounded-xl overflow-hidden p-1 bg-slate-50 flex items-center justify-center">
                     <img
-                      src={stampFile ? URL.createObjectURL(stampFile) : school.stamp}
+                      src={stampFile ? URL.createObjectURL(stampFile) : getImageUrl(school.stamp)}
                       alt="Stamp"
                       className="max-h-full max-w-full object-contain"
                     />
@@ -583,7 +583,7 @@ const SchoolSettings = ({ embedded = false }) => {
                 {signatureFile || school.principal_signature ? (
                   <div className="w-20 h-20 mx-auto border rounded-xl overflow-hidden p-1 bg-slate-50 flex items-center justify-center">
                     <img
-                      src={signatureFile ? URL.createObjectURL(signatureFile) : school.principal_signature}
+                      src={signatureFile ? URL.createObjectURL(signatureFile) : getImageUrl(school.principal_signature)}
                       alt="Signature"
                       className="max-h-full max-w-full object-contain"
                     />
