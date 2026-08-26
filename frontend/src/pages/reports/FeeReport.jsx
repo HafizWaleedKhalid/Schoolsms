@@ -1,7 +1,6 @@
 // File: frontend/src/pages/reports/FeeReport.jsx
 
 import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
 import { useSchool } from '../../context/SchoolContext';
 import { exportToPDF } from '../../utils/pdfExport';
 import api from '../../utils/axios';
