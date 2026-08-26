@@ -312,7 +312,7 @@ const AdmissionList = () => {
           )}
         </div>
 
-      </div>
+      </main>
 
       {/* Admission Detail View Modal */}
       {isModalOpen && selectedAdmission && (
@@ -361,7 +361,6 @@ const AdmissionList = () => {
           </div>
         </div>
       )}
-      </main>
     </div>
   );
 };
