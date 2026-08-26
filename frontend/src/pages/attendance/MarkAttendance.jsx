@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useSchool } from '../../context/SchoolContext';
 import api from '../../utils/axios';
+import PageHeader from '../../components/PageHeader';
 
 const MarkAttendance = () => {
   const { school } = useSchool();
@@ -142,39 +143,31 @@ const MarkAttendance = () => {
 
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col">
-      {/* Header */}
-      <header className="bg-white border-b border-slate-200 sticky top-0 z-10 shadow-sm">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <Link to="/dashboard/admin" className="w-10 h-10 rounded-xl overflow-hidden bg-white border border-slate-200 p-1 flex items-center justify-center shadow-sm">
-              {school?.logo ? (
-                <img src={school.logo} alt="Logo" className="max-h-full max-w-full object-contain" />
-              ) : (
-                <span className="font-extrabold text-primary text-sm">SMS</span>
-              )}
-            </Link>
-            <div>
-              <h1 className="font-bold text-slate-800 text-lg leading-tight">Mark Attendance</h1>
-              <p className="text-xs text-slate-500">Record daily student attendance by class</p>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-3">
-            <Link
-              to="/attendance/summary"
-              className="bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium px-4 py-2 rounded-xl text-sm transition"
-            >
-              Summary Overview
-            </Link>
-            <Link
-              to="/attendance/report"
-              className="bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium px-4 py-2 rounded-xl text-sm transition"
-            >
-              Monthly Reports
-            </Link>
-          </div>
-        </div>
-      </header>
+      {/* Page Navigation Header */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6">
+        <PageHeader
+          title="Mark Attendance"
+          subtitle="Record daily student attendance by class and section"
+          breadcrumbs={[
+            { label: 'Attendance' },
+            { label: 'Mark Attendance' }
+          ]}
+          backUrl="/dashboard/admin"
+        >
+          <Link
+            to="/attendance/summary"
+            className="bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium px-4 py-2 rounded-xl text-xs transition"
+          >
+            Summary Overview
+          </Link>
+          <Link
+            to="/attendance/report"
+            className="bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium px-4 py-2 rounded-xl text-xs transition"
+          >
+            Monthly Reports
+          </Link>
+        </PageHeader>
+      </div>
 
       {/* Main Content */}
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">

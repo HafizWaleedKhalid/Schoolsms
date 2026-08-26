@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useParams, Link } from 'react-router-dom';
 import api, { getImageUrl } from '../../utils/axios';
+import PageHeader from '../../components/PageHeader';
 
 const StudentForm = () => {
   const navigate = useNavigate();
@@ -202,27 +203,21 @@ const StudentForm = () => {
 
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col">
-      {/* Top Header Navbar */}
-      <header className="bg-white border-b border-slate-200 sticky top-0 z-10 shadow-sm">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <Link to="/students" className="w-10 h-10 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 flex items-center justify-center font-bold transition">
-              ←
-            </Link>
-            <div>
-              <h1 className="font-bold text-slate-800 text-lg leading-tight">
-                {isEditMode ? 'Edit Student Details' : 'Student Admission Form'}
-              </h1>
-              <p className="text-xs text-slate-500">
-                {isEditMode ? 'Update student information' : 'Register new student in system'}
-              </p>
-            </div>
-          </div>
-        </div>
-      </header>
+      {/* Page Navigation Header */}
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-6">
+        <PageHeader
+          title={isEditMode ? 'Edit Student Details' : 'Student Admission Form'}
+          subtitle={isEditMode ? 'Update student information & academic credentials' : 'Register new student into system database'}
+          breadcrumbs={[
+            { label: 'Students', path: '/students' },
+            { label: isEditMode ? 'Edit Student' : 'New Admission' }
+          ]}
+          backUrl="/students"
+        />
+      </div>
 
       {/* Main Content Area */}
-      <main className="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <main className="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 lg:px-8 pb-8">
         
         {/* Status Alerts */}
         {error && (

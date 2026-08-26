@@ -6,6 +6,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useSchool } from '../../context/SchoolContext';
 import api from '../../utils/axios';
 import ResetPasswordModal from './ResetPasswordModal';
+import PageHeader from '../../components/PageHeader';
 
 const UserManagement = ({ embedded = false }) => {
   const { user: currentUser } = useAuth();
@@ -323,50 +324,33 @@ const UserManagement = ({ embedded = false }) => {
 
   return (
     <div className={embedded ? 'space-y-6' : 'min-h-screen bg-slate-50 flex flex-col'}>
-      {/* Top Navbar */}
+      {/* Page Navigation Header */}
       {!embedded && (
-        <header className="bg-white border-b border-slate-200 sticky top-0 z-10 shadow-sm">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <button
-                onClick={() => navigate(-1)}
-                className="p-2 rounded-xl text-slate-500 hover:text-slate-700 hover:bg-slate-100 transition"
-                title="Go Back"
-              >
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-                </svg>
-              </button>
-              {school?.logo ? (
-                <img src={school.logo} alt="Logo" className="w-9 h-9 object-contain rounded-lg border p-0.5 bg-slate-50" />
-              ) : (
-                <div className="w-9 h-9 rounded-lg bg-primary text-white flex items-center justify-center font-bold text-base shadow-sm">
-                  SMS
-                </div>
-              )}
-              <div>
-                <h1 className="font-bold text-slate-800 text-lg leading-tight">User Management</h1>
-                <p className="text-xs text-slate-500">{school?.name || 'School System'} Administration</p>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-3">
-              <button
-                onClick={() => navigate('/settings')}
-                className="bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium px-3.5 py-1.5 rounded-xl text-xs transition border border-slate-200 flex items-center gap-1.5"
-              >
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
-                </svg>
-                <span>Settings</span>
-              </button>
-            </div>
-          </div>
-        </header>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6">
+          <PageHeader
+            title="User Management & Roles"
+            subtitle={`${school?.name || 'School System'} User Accounts & Role Permissions`}
+            breadcrumbs={[
+              { label: 'Settings', path: '/settings' },
+              { label: 'User Management' }
+            ]}
+            backUrl="/settings"
+          >
+            <button
+              onClick={() => navigate('/settings')}
+              className="bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium px-3.5 py-1.5 rounded-xl text-xs transition border border-slate-200 flex items-center gap-1.5"
+            >
+              <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+              </svg>
+              <span>School Settings</span>
+            </button>
+          </PageHeader>
+        </div>
       )}
 
       {/* Main Content */}
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pb-8">
 
         {/* Global Banners */}
         {successBanner && (

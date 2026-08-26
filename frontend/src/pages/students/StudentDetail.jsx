@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { useSchool } from '../../context/SchoolContext';
 import api, { getImageUrl } from '../../utils/axios';
+import PageHeader from '../../components/PageHeader';
 
 const StudentDetail = () => {
   const { school } = useSchool();
@@ -264,62 +265,54 @@ const StudentDetail = () => {
         }
       `}</style>
 
-      {/* Top Header Navbar */}
-      <header className="bg-white border-b border-slate-200 sticky top-0 z-10 shadow-sm print:hidden">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <Link to="/students" className="w-10 h-10 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 flex items-center justify-center font-bold transition">
-              ←
-            </Link>
-            <div>
-              <h1 className="font-bold text-slate-800 text-lg leading-tight">
-                Student Profile Detail
-              </h1>
-              <p className="text-xs text-slate-500">
-                ID: <span className="font-mono text-primary font-bold">{student.student_id}</span>
-              </p>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <button
-              onClick={() => setActiveTab('profile')}
-              className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition ${
-                activeTab === 'profile'
-                  ? 'bg-primary text-white shadow-sm'
-                  : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-              }`}
-            >
-              Profile Overview
-            </button>
-            <button
-              onClick={handleLoadReceipt}
-              disabled={docLoading}
-              className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition ${
-                activeTab === 'receipt'
-                  ? 'bg-primary text-white shadow-sm'
-                  : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-              }`}
-            >
-              Admission Receipt 🧾
-            </button>
-            <button
-              onClick={handleLoadTC}
-              disabled={docLoading}
-              className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition ${
-                activeTab === 'tc'
-                  ? 'bg-primary text-white shadow-sm'
-                  : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-              }`}
-            >
-              Transfer Certificate 📜
-            </button>
-          </div>
-        </div>
-      </header>
+      {/* Page Navigation Header */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6">
+        <PageHeader
+          title={student.student_name}
+          subtitle={`Student ID: ${student.student_id} • Class: ${student.class_name || student.class_id || 'N/A'}`}
+          breadcrumbs={[
+            { label: 'Students', path: '/students' },
+            { label: student.student_name }
+          ]}
+          backUrl="/students"
+        >
+          <button
+            onClick={() => setActiveTab('profile')}
+            className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition ${
+              activeTab === 'profile'
+                ? 'bg-purple-600 text-white shadow-sm'
+                : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+            }`}
+          >
+            Profile Overview
+          </button>
+          <button
+            onClick={handleLoadReceipt}
+            disabled={docLoading}
+            className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition ${
+              activeTab === 'receipt'
+                ? 'bg-purple-600 text-white shadow-sm'
+                : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+            }`}
+          >
+            Admission Receipt 🧾
+          </button>
+          <button
+            onClick={handleLoadTC}
+            disabled={docLoading}
+            className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition ${
+              activeTab === 'tc'
+                ? 'bg-purple-600 text-white shadow-sm'
+                : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+            }`}
+          >
+            Transfer Certificate 📜
+          </button>
+        </PageHeader>
+      </div>
 
       {/* Main Content Area */}
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 print:p-0 print:max-w-none">
+      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pb-8 print:p-0 print:max-w-none">
         
         {/* Tab 1: Profile Card View */}
         {activeTab === 'profile' && (

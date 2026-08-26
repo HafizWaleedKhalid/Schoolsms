@@ -5,6 +5,7 @@ import { Link } from 'react-router-dom';
 import { useSchool } from '../../context/SchoolContext';
 import { exportToPDF } from '../../utils/pdfExport';
 import api from '../../utils/axios';
+import PageHeader from '../../components/PageHeader';
 
 const FeeReportPage = () => {
   const { school } = useSchool();
@@ -68,31 +69,29 @@ const FeeReportPage = () => {
 
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col">
-      {/* Top Navbar */}
-      <header className="bg-white border-b border-slate-200 sticky top-0 z-10 shadow-sm">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <Link to="/reports" className="w-10 h-10 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 flex items-center justify-center font-bold transition">
-              ←
-            </Link>
-            <div>
-              <h1 className="font-bold text-slate-800 text-lg leading-tight">Financial Collection Report</h1>
-              <p className="text-xs text-slate-500">Revenue collections & outstanding balances</p>
-            </div>
-          </div>
-
+      {/* Page Navigation Header */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6">
+        <PageHeader
+          title="Financial Collection Report"
+          subtitle="Analyze revenue collections, monthly breakdowns & outstanding balances"
+          breadcrumbs={[
+            { label: 'Reports', path: '/reports' },
+            { label: 'Financial Report' }
+          ]}
+          backUrl="/reports"
+        >
           <button
             onClick={handleExportPDF}
             disabled={loading || !data}
-            className="bg-primary hover:bg-blue-600 text-white font-bold px-5 py-2.5 rounded-xl text-xs shadow-md transition disabled:opacity-50 flex items-center gap-2"
+            className="bg-purple-600 hover:bg-purple-700 text-white font-bold px-4 py-2 rounded-xl text-xs shadow-sm transition disabled:opacity-50 flex items-center gap-1.5"
           >
             📄 Export PDF Report
           </button>
-        </div>
-      </header>
+        </PageHeader>
+      </div>
 
       {/* Main Body */}
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pb-8 space-y-8">
         
         {/* Month & Year Select Filters */}
         <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">

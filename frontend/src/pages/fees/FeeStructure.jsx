@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import api from '../../utils/axios';
+import PageHeader from '../../components/PageHeader';
 
 const FeeStructure = () => {
   const [structures, setStructures] = useState([]);
@@ -199,38 +200,34 @@ const FeeStructure = () => {
 
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col">
-      {/* Top Navbar */}
-      <header className="bg-white border-b border-slate-200 sticky top-0 z-10 shadow-sm">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <Link to="/fees" className="w-10 h-10 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 flex items-center justify-center font-bold transition">
-              ←
-            </Link>
-            <div>
-              <h1 className="font-bold text-slate-800 text-lg leading-tight">Fee Structure Setup</h1>
-              <p className="text-xs text-slate-500">Manage class-wise fee categories & rates</p>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-3">
-            <button
-              onClick={() => setShowCategoryModal(true)}
-              className="bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium px-4 py-2 rounded-xl text-sm transition"
-            >
-              + Add Category
-            </button>
-            <button
-              onClick={() => setShowStructureModal(true)}
-              className="bg-primary hover:bg-blue-600 text-white font-medium px-4 py-2 rounded-xl text-sm transition shadow-sm"
-            >
-              + Add Structure
-            </button>
-          </div>
-        </div>
-      </header>
+      {/* Page Navigation Header */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6">
+        <PageHeader
+          title="Fee Structure Setup"
+          subtitle="Configure and manage class-wise fee categories & pricing rates"
+          breadcrumbs={[
+            { label: 'Fees', path: '/fees' },
+            { label: 'Fee Structure' }
+          ]}
+          backUrl="/fees"
+        >
+          <button
+            onClick={() => setShowCategoryModal(true)}
+            className="bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium px-4 py-2 rounded-xl text-xs transition"
+          >
+            + Add Category
+          </button>
+          <button
+            onClick={() => setShowStructureModal(true)}
+            className="bg-purple-600 hover:bg-purple-700 text-white font-medium px-4 py-2 rounded-xl text-xs transition shadow-sm"
+          >
+            + Add Structure Entry
+          </button>
+        </PageHeader>
+      </div>
 
       {/* Main Content */}
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pb-8">
         
         {/* Class Filter Bar */}
         <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm mb-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
