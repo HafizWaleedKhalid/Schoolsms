@@ -93,8 +93,9 @@ const initializeMiddleware = async () => {
       }
     });
 
-    // Serve uploaded files statically with cross-origin access
+    // Serve uploaded files statically with cross-origin access (both /uploads and /api/uploads supported)
     app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
+    app.use('/api/uploads', express.static(path.join(__dirname, 'uploads')));
 
     app.use('/api', globalLimiter);
     app.use('/api/v1/auth/login', authLimiter);

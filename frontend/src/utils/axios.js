@@ -15,9 +15,12 @@ const getBaseURL = () => {
 
 export const getImageUrl = (path) => {
   if (!path) return '';
-  if (path.startsWith('http://') || path.startsWith('https://')) return path;
-  const baseUrl = getBaseURL();
-  return `${baseUrl}${path.startsWith('/') ? '' : '/'}${path}`;
+  if (path.startsWith('http://') || path.startsWith('https://')) {
+    return path.replace('/api/uploads/', '/uploads/');
+  }
+  const baseUrl = getBaseURL().replace(/\/api\/?$/, '').replace(/\/$/, '');
+  const cleanPath = path.startsWith('/') ? path : `/${path}`;
+  return `${baseUrl}${cleanPath}`;
 };
 
 const api = axios.create({

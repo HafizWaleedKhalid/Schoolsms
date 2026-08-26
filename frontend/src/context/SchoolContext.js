@@ -11,9 +11,11 @@ const SchoolContext = createContext();
  */
 export const getFullImageUrl = (path) => {
   if (!path) return null;
-  if (path.startsWith('http://') || path.startsWith('https://')) return path;
-  const baseUrl = process.env.REACT_APP_API_URL || 'https://school.grovvia.site/api';
-  const cleanBase = baseUrl.replace(/\/$/, '');
+  if (path.startsWith('http://') || path.startsWith('https://')) {
+    return path.replace('/api/uploads/', '/uploads/');
+  }
+  const rawBase = process.env.REACT_APP_API_URL || 'https://school.grovvia.site';
+  const cleanBase = rawBase.replace(/\/api\/?$/, '').replace(/\/$/, '');
   const cleanPath = path.startsWith('/') ? path : `/${path}`;
   return `${cleanBase}${cleanPath}`;
 };
