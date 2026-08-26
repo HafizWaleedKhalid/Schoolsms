@@ -69,7 +69,7 @@ const FeeReportPage = () => {
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col">
       {/* Page Navigation Header */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4">
         <PageHeader
           title="Financial Collection Report"
           subtitle="Analyze revenue collections, monthly breakdowns & outstanding balances"

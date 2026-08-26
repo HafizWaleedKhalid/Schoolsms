@@ -266,7 +266,7 @@ const StudentDetail = () => {
       `}</style>
 
       {/* Page Navigation Header */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4">
         <PageHeader
           title={student.student_name}
           subtitle={`Student ID: ${student.student_id} • Class: ${student.class_name || student.class_id || 'N/A'}`}

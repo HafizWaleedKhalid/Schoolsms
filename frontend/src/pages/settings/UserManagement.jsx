@@ -326,7 +326,7 @@ const UserManagement = ({ embedded = false }) => {
     <div className={embedded ? 'space-y-6' : 'min-h-screen bg-slate-50 flex flex-col'}>
       {/* Page Navigation Header */}
       {!embedded && (
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4">
           <PageHeader
             title="User Management & Roles"
             subtitle={`${school?.name || 'School System'} User Accounts & Role Permissions`}

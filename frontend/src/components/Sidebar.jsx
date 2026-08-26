@@ -2,6 +2,7 @@ import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useSchool } from '../context/SchoolContext';
+import { getImageUrl } from '../utils/axios';
 import logoHorizontal from '../assests/logo-horizontal.png';
 import logoIcon from '../assests/logo-icon.png';
 
@@ -250,7 +251,16 @@ const Sidebar = ({ isCollapsed, setIsCollapsed }) => {
         <div className="p-2.5 mx-3 my-2 bg-purple-50/70 rounded-2xl border border-purple-100/80 flex items-center justify-between shadow-sm">
           <div className="flex items-center space-x-2.5 overflow-hidden">
             <div className="w-8 h-8 rounded-xl bg-white text-purple-700 flex items-center justify-center font-bold text-xs shadow-xs shrink-0 border border-purple-100 overflow-hidden">
-              {school?.logo ? <img src={school.logo} alt="Logo" className="w-full h-full object-contain p-0.5" /> : '🏫'}
+              {school?.logo ? (
+                <img
+                  src={getImageUrl(school.logo)}
+                  alt="Logo"
+                  className="w-full h-full object-contain p-0.5"
+                  onError={(e) => { e.target.style.display = 'none'; }}
+                />
+              ) : (
+                '🏫'
+              )}
             </div>
             <div className="truncate leading-tight">
               <p className="text-[9px] text-purple-600 font-extrabold uppercase tracking-wider">

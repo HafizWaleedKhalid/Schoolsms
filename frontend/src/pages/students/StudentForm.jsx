@@ -204,7 +204,7 @@ const StudentForm = () => {
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col">
       {/* Page Navigation Header */}
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-6">
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-4">
         <PageHeader
           title={isEditMode ? 'Edit Student Details' : 'Student Admission Form'}
           subtitle={isEditMode ? 'Update student information & academic credentials' : 'Register new student into system database'}
