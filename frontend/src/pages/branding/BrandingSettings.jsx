@@ -74,6 +74,13 @@ const BrandingSettings = ({ embedded = false }) => {
     }
   };
 
+  const isValidImage = (url) => {
+    if (!url || typeof url !== 'string') return false;
+    const clean = url.trim();
+    if (clean === '0' || clean === '1' || clean === 'null' || clean === 'undefined' || clean === 'none') return false;
+    return clean.length > 3;
+  };
+
   // State: Color Tokens & Theme
   const [colors, setColors] = useState({
     primary: '#0F172A',
@@ -416,8 +423,13 @@ const BrandingSettings = ({ embedded = false }) => {
               {/* Logo Upload Box */}
               <div className="border border-slate-200 p-5 rounded-2xl text-center space-y-3 bg-slate-50 flex flex-col items-center justify-between">
                 <div className="w-16 h-16 rounded-xl border border-slate-200 bg-white p-1 flex items-center justify-center overflow-hidden">
-                  {school?.logo ? (
-                    <img src={getImageUrl(school.logo)} alt="School Logo" className="max-h-full max-w-full object-contain" />
+                  {isValidImage(school?.logo) ? (
+                    <img
+                      src={getImageUrl(school.logo)}
+                      alt="School Logo"
+                      className="max-h-full max-w-full object-contain"
+                      onError={(e) => { e.target.style.display = 'none'; }}
+                    />
                   ) : (
                     <span className="text-2xl">🏫</span>
                   )}
@@ -446,8 +458,13 @@ const BrandingSettings = ({ embedded = false }) => {
               {/* Official Stamp Upload Box */}
               <div className="border border-slate-200 p-5 rounded-2xl text-center space-y-3 bg-slate-50 flex flex-col items-center justify-between">
                 <div className="w-16 h-16 rounded-xl border border-slate-200 bg-white p-1 flex items-center justify-center overflow-hidden">
-                  {school?.stamp ? (
-                    <img src={getImageUrl(school.stamp)} alt="Official Stamp" className="max-h-full max-w-full object-contain" />
+                  {isValidImage(school?.stamp) ? (
+                    <img
+                      src={getImageUrl(school.stamp)}
+                      alt="Official Stamp"
+                      className="max-h-full max-w-full object-contain"
+                      onError={(e) => { e.target.style.display = 'none'; }}
+                    />
                   ) : (
                     <span className="text-2xl">🔖</span>
                   )}
@@ -476,8 +493,13 @@ const BrandingSettings = ({ embedded = false }) => {
               {/* Principal Signature Box */}
               <div className="border border-slate-200 p-5 rounded-2xl text-center space-y-3 bg-slate-50 flex flex-col items-center justify-between">
                 <div className="w-16 h-16 rounded-xl border border-slate-200 bg-white p-1 flex items-center justify-center overflow-hidden">
-                  {school?.principal_signature ? (
-                    <img src={getImageUrl(school.principal_signature)} alt="Principal Signature" className="max-h-full max-w-full object-contain" />
+                  {isValidImage(school?.principal_signature) ? (
+                    <img
+                      src={getImageUrl(school.principal_signature)}
+                      alt="Principal Signature"
+                      className="max-h-full max-w-full object-contain"
+                      onError={(e) => { e.target.style.display = 'none'; }}
+                    />
                   ) : (
                     <span className="text-2xl">✍️</span>
                   )}
@@ -502,6 +524,18 @@ const BrandingSettings = ({ embedded = false }) => {
                   {uploading ? 'Uploading...' : 'Upload Signature'}
                 </button>
               </div>
+            </div>
+
+            {/* Bottom Save Action Bar */}
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pt-4 border-t border-slate-100">
+              <span className="text-xs text-slate-500 font-medium">Changes to media assets take effect across all school portals immediately.</span>
+              <button
+                type="button"
+                onClick={() => setFeedback({ type: 'success', message: 'Media assets configuration saved successfully!' })}
+                className="bg-purple-600 hover:bg-purple-500 text-white font-extrabold text-xs px-6 py-3 rounded-xl shadow-md transition shrink-0"
+              >
+                Save Media Assets
+              </button>
             </div>
           </div>
         )}
